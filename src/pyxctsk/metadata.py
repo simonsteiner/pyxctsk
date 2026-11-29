@@ -18,7 +18,7 @@ There were two answers, and they failed differently. ``__init__`` called
 
 from importlib.metadata import PackageNotFoundError, version
 
-#: What the version reads as when the package is not installed (a source
+#: What the version reads as when the package is not installed: a source
 #: checkout run in place, which is exactly when ``importlib.metadata`` has
 #: nothing to find.
 UNKNOWN_VERSION = "unknown"
