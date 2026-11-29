@@ -2,7 +2,7 @@
 
 That is ``Shape``, ``Value``, ``Discriminator`` and ``Optionality``.
 
-The tables themselves are exercised end-to-end by the reference round-trips —
+The tables themselves are exercised end-to-end by the reference round-trips:
 25 byte-exact QR strings and the corpus's JSON. The wire-scalar codecs are
 pinned in ``test_codec.py``, and the invariants over every real table in
 ``tests/conformance/test_field_tables.py``.
@@ -141,7 +141,7 @@ class TestOptionality:
         """No value, no key.
 
         ``write`` mutates the dict it is handed and always returns None, so
-        asserting on its return value held whatever it did — this used to read
+        asserting on its return value held whatever it did; this used to read
         ``assert Value("label", "l", TEXT).write(Toy(name="A"), {}) is None`` and
         passed for a field that wrote the key too.
         """
@@ -168,8 +168,8 @@ class TestOptionality:
 class TestNestedRows:
     """Nesting is a codec, not a kind of row.
 
-    A ``Shape`` already is one — ``write`` is ``to_wire`` and ``read`` is
-    ``from_wire`` — so a nested object is a ``Value`` with ``shape_codec`` and a
+    A ``Shape`` already is one (``write`` is ``to_wire`` and ``read`` is
+    ``from_wire``), so a nested object is a ``Value`` with ``shape_codec`` and a
     nested list is one with ``list_codec(shape_codec(...))``. ``Nested`` and
     ``NestedList`` used to be two more ``Field`` subclasses restating ``Value``'s
     required/absent/omit dance.
@@ -210,7 +210,7 @@ class TestNestedRows:
         assert written == {}
 
     def test_a_discriminator_states_what_choosing_the_shape_meant(self):
-        """The key was already read — choosing this table *was* reading it."""
+        """The key was already read: choosing this table *was* reading it."""
         row = Discriminator("T", "W", "name", "WAYPOINTS")
 
         assert row.read({}) == {"name": "WAYPOINTS"}

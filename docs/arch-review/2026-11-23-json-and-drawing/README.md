@@ -1,6 +1,6 @@
 # pyxctsk: the JSON reader accepts what the writer cannot write, and the drawing asks thirteen questions where it could hand over four features
 
-`2026-11-23` · at `12c3e50` (`main`) · scope: `src/pyxctsk/`, weighted to the 6-month churn hot spots (`distance/route_optimization.py`, `export/common.py`, `parser.py`, `distance/goal_line.py`, `model/task.py`, `qrcode/task.py`) and the co-change pairs between them · glossary: `GLOSSARY.md` · ADRs read: 0001–0004 (none bears on a candidate)
+`2026-11-23` · at `12c3e50` (`main`) · scope: `src/pyxctsk/`, weighted to the 6-month churn hot spots (`distance/route_optimization.py`, `export/common.py`, `parser.py`, `distance/goal_line.py`, `model/task.py`, `qrcode/task.py`) and the co-change pairs between them · glossary: `GLOSSARY.md` · ADRs read: 0001-0004 (none bears on a candidate)
 
 **Jump to:** [Status](#status) · [Where it hurts](#where-it-hurts) · [Since the last review](#since-the-last-review) · [Smaller findings](#smaller-findings) · [Recommendation](#recommendation) · cards: [C1](C1-json-round-trip.md) · [C2](C2-drawing-features.md) · [C3](C3-distance-table.md)
 

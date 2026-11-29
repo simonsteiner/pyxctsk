@@ -1,6 +1,6 @@
 """The task-distance pipeline: `DistanceReport` and its parts.
 
-This file covers the layer *above* the optimizer — that a task is turned into
+This file covers the layer *above* the optimizer: that a task is turned into
 turnpoints correctly, that cumulative distances accumulate, that the report
 reads the one route, and that degenerate inputs (no turnpoints,
 one turnpoint, zero radii, concentric circles) do something defined.
@@ -109,7 +109,7 @@ class TestDistanceComprehensive:
         Regression: the column was recomputed per turnpoint by re-optimizing
         ``turnpoints[:i + 1]``. The optimizer treats the last circle it is
         handed as the finish, so each of those runs bent the route towards
-        turnpoint i instead of passing through it — the numbers were optima of
+        turnpoint i instead of passing through it: the numbers were optima of
         truncated tasks, not distances along the route drawn beside them.
         On task_bevo turnpoint 7 the two were 5.09 km apart, both derived from
         the same Task. Only the non-decreasing property was asserted before,
@@ -148,7 +148,7 @@ class TestDistanceComprehensive:
 
         # Identical (concentric) turnpoints: the center distance is zero, but
         # touching semantics require reaching the second circle's boundary
-        # from the start at the shared center — 400 m. XCTrack behaves the
+        # from the start at the shared center (400 m). XCTrack behaves the
         # same way for concentric turnpoints (see task_nohe reference data).
         identical_tps = [TaskTurnpoint(47.0, 8.0, 400), TaskTurnpoint(47.0, 8.0, 400)]
         center_dist = distance_through_centers(identical_tps)
@@ -255,7 +255,7 @@ class TestTheCentreColumn:
 
         They are both ``PROPOSED_READING``. Deriving the column from a
         different reading than the total would put the report in disagreement with
-        its own last row — which is why
+        its own last row, which is why
         ``cumulative_center_m`` lives in ``center_distance``.
         """
         report = DistanceReport.from_task(reference_task(stem).task)
@@ -270,7 +270,7 @@ class TestTheCentreColumn:
 def test_the_report_does_not_optimize_the_speed_section():
     """§7.2's second distance is derived on first use, not at construction.
 
-    ``DistanceReport`` used to optimize ``taskToESS`` at construction — a
+    ``DistanceReport`` used to optimize ``taskToESS`` at construction, a
     second route per drawing, which the task viewer's "one drawing, one route"
     comments said did not happen.
     """

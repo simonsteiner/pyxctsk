@@ -11,7 +11,7 @@ The hex colours asserted below are written out on purpose rather than read from
 `export.common`'s palette: they are golden values, and pinning the actual bytes
 is what makes a change to a palette constant show up as a failing test instead
 of a test that agrees with whatever the constant now says. `test_writers_agree.py`
-holds the complementary check — that both formats render the same palette — so
+holds the complementary check (that both formats render the same palette), so
 between them a colour cannot change silently or drift between writers.
 """
 
@@ -57,7 +57,7 @@ def _through_centres(task: Task) -> MeasuredTask:
 
     The point of the seam is to render without running the optimizer. A centre
     is inside its own cylinder, so this is a route the measured task accepts
-    for this task — and only for this one.
+    for this task, and only for this one.
     """
     return MeasuredTask(
         task=task,
@@ -71,7 +71,7 @@ def _drawing_of(turnpoints: list, goal: Goal | None = None) -> TaskDrawing:
     Building the value directly is the seam the writers' tests need: a feature
     can be rendered without running the optimizer, and a route can be chosen
     outright. Four ``@patch("...get_optimized_route_coordinates")`` decorators
-    used to stand in for this and never applied — geojson.py bound the name at
+    used to stand in for this and never applied: geojson.py bound the name at
     import time, so those tests silently ran the real optimizer instead.
     """
     task = Task(task_type=TaskType.CLASSIC, version=1, turnpoints=turnpoints, goal=goal)
@@ -326,8 +326,8 @@ class TestRepeatedTurnpoint:
         """The goal is identified by position, not by value.
 
         `Turnpoint` is a plain dataclass, so a task whose last turnpoint
-        repeats an earlier one verbatim — same name, coordinates, radius and
-        type — has two equal turnpoints. Searching the list by value finds the
+        repeats an earlier one verbatim (same name, coordinates, radius and
+        type) has two equal turnpoints. Searching the list by value finds the
         earlier one and styles the goal as an ordinary turnpoint.
         """
 

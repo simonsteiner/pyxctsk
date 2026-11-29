@@ -2,7 +2,7 @@
 
 `AGENTS.md` states two rules about how `src/pyxctsk/` is allowed to import
 itself. Both were prose until this file, and both have already been broken once
-each — the second one broke `import pyxctsk` outright:
+each (the second one broke `import pyxctsk` outright):
 
 1. **Dependencies run one way.** `model` depends on nothing, `qrcode` and
    `distance` depend on `model`, `export` depends on `model` and `distance`.
@@ -11,12 +11,12 @@ each — the second one broke `import pyxctsk` outright:
    import halfway through.
 
 Both rules are about what happens when a module is imported, so the imports
-checked against them are the ones that *run at import time* — wherever they sit
+checked against them are the ones that *run at import time*, wherever they sit
 in the file. A relative import inside a module-level ``try:/except
 ImportError:``, inside any other module-level ``if``, or directly in a class
 body all run on import and are all checked. Imports under ``if TYPE_CHECKING:``
-and inside function bodies are the deliberate escape hatches — a conversion
-method on the model has to reach the QR format somehow — and the point is that
+and inside function bodies are the deliberate escape hatches (a conversion
+method on the model has to reach the QR format somehow), and the point is that
 they stay rare and visible, not that they never happen.
 The two function-local ones that exist today are pinned by name in
 :data:`EXPECTED_DEFERRED_IMPORTS`, so adding a third is a decision someone has
@@ -55,8 +55,8 @@ ALLOWED: dict[str, set[str]] = {
 LEAVES = {"exceptions", "metadata"}
 
 #: Every function-local import of one pyxctsk module by another, as
-#: "importer -> imported". Not all of them cross a package boundary — the
-#: second one does not — but each exists to break an import cycle a convenience
+#: "importer -> imported". Not all of them cross a package boundary (the
+#: second one does not), but each exists to break an import cycle a convenience
 #: method would otherwise create, which is what makes it worth pinning. See the
 #: docstring at each site for the cycle it breaks.
 EXPECTED_DEFERRED_IMPORTS = {
@@ -107,7 +107,7 @@ def test_no_module_imports_its_own_package_init(parsed):
         if package not in ALLOWED:
             continue
         for node in import_time_imports(tree):
-            # `from . import x` — the package's own __init__ by definition.
+            # `from . import x`: the package's own __init__ by definition.
             bare_own_package = node.level == 1 and node.module is None
             # `from ..export import x` / `from ..export.common import x` from
             # inside export: routed through the package rather than the sibling.
@@ -183,9 +183,9 @@ class TestImportsAreCollectedByWhetherTheyRun:
     where this codebase already lives: `parser.py` and `qrcode/image.py` guard
     their optional dependencies with `try: import … except ImportError:`, so a
     relative import written in that shape used to escape all three layer checks
-    while looking checked. A class-body import escaped both collectors at once —
-    too nested for the layer checks, not in a function body for the deferred
-    check — though it runs on import like any other.
+    while looking checked. A class-body import escaped both collectors at once
+    (too nested for the layer checks, not in a function body for the deferred
+    check), though it runs on import like any other.
     """
 
     def test_a_module_level_try_runs_on_import(self):
@@ -282,14 +282,14 @@ class TestTheOptimizerDependencyIsNotPaidUpFront:
 
     One function in the whole library needs it. A caller that parses a task,
     converts it or draws it never runs that function, and used to pay for the
-    import anyway — as did `pyxctsk --help`.
+    import anyway, as did `pyxctsk --help`.
     """
 
     def test_scipy_is_not_imported_at_import_time(self):
         """Importing the package must not drag in the optimizer's solver.
 
         Asked of every module in ``src/`` rather than of the one file that
-        happens to hold the call — the check used to name
+        happens to hold the call; the check used to name
         ``distance/turnpoint.py``, and would have gone quietly green had that
         file been split without anyone noticing.
         """
@@ -306,7 +306,7 @@ class TestTheOptimizerDependencyIsNotPaidUpFront:
                 target = deferred if id(node) in deferred_nodes else module_level
                 target.append(f"{path.relative_to(SRC)}:{node.module}")
 
-        assert deferred, "scipy is no longer used — has the solver changed?"
+        assert deferred, "scipy is no longer used: has the solver changed?"
         assert not module_level, (
             f"scipy must stay a function-local import: it is 75% of the "
             f"package's import cost and one function needs it. Found at "

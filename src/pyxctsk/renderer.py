@@ -1,7 +1,7 @@
 """Writing a task out, in each format this library can write.
 
 The counterpart to :func:`~pyxctsk.parser.parse_task`. Reading was one deep
-module — a caller learns one name and hands it anything — while writing was
+module (a caller learns one name and hands it anything), while writing was
 five spellings and no module:
 
     task.to_json()
@@ -12,7 +12,7 @@ five spellings and no module:
 
 The mapping *format name → renderer* existed in exactly one place, an
 ``if/elif`` chain inside ``cli.py`` with no ``else``, so an unmatched format
-wrote nothing and exited 0 — prevented only by ``click.Choice`` listing the
+wrote nothing and exited 0, prevented only by ``click.Choice`` listing the
 same four names a second time. And because the chain was in the command layer,
 the second consumer re-derived it: ``scripts/task_viewer`` spells out the
 six-line PNG incantation and carries its own media types.
@@ -20,8 +20,8 @@ six-line PNG incantation and carries its own media types.
 :data:`OUTPUT_FORMATS` is that mapping as a table, so a format is one row
 rather than a ``click.Choice`` entry plus a branch plus whatever each other
 caller does. Each row carries what a caller has to know to *deliver* the bytes
-as well as make them — the media type, the file extension, and whether the
-payload is text or binary — because those were spelled at each site too, and
+as well as make them (the media type, the file extension, and whether the
+payload is text or binary), because those were spelled at each site too, and
 ``pyxctsk.EXTENSION`` and ``pyxctsk.MIME_TYPE`` were exported for the job and
 read by nothing; read ``OUTPUT_FORMATS["json"]`` instead.
 
@@ -48,7 +48,7 @@ QR_IMAGE_SIZE = 1024
 
 
 def _render_json(task: Task, compressed: bool) -> str:
-    """The full task format — the ``.xctsk`` file itself."""
+    """The full task format: the ``.xctsk`` file itself."""
     return task.to_json()
 
 
@@ -132,7 +132,7 @@ def render_task(
             ignored by the rest, so a caller need not know which is which.
 
     Returns:
-        The payload — ``bytes`` for a binary format, ``str`` otherwise. Ask
+        The payload: ``bytes`` for a binary format, ``str`` otherwise. Ask
         ``OUTPUT_FORMATS[output_format].binary`` rather than guessing.
 
     Raises:

@@ -18,7 +18,7 @@ class TestOptionalDependenciesAreReportedNotRaised:
 
     `generate_qrcode_image` raises when Pillow and qrcode are absent, and
     narrowing `convert`'s catch from a bare `except Exception` to
-    `(pyXCTSKError, OSError)` let that escape — so `convert --format png` on an
+    `(pyXCTSKError, OSError)` let that escape, so `convert --format png` on an
     install without the extras produced a traceback where it used to produce a
     one-line error. `MissingQRCodeSupportError` inherits from both
     `pyXCTSKError` and `ImportError` so each catch keeps working.
@@ -42,7 +42,7 @@ class TestOptionalDependenciesAreReportedNotRaised:
         assert issubclass(MissingQRCodeSupportError, ImportError)
 
     def test_qrcode_json_needs_no_dependencies(self, monkeypatch):
-        """Only the image formats do — the string one must stay unaffected."""
+        """Only the image formats do; the string one must stay unaffected."""
         monkeypatch.setattr(image, "QR_CODE_SUPPORT", False)
 
         result = CliRunner().invoke(
@@ -60,7 +60,7 @@ class TestTheLibraryErrorsAreOneHierarchy:
 
     `TooFewTurnpointsError` descended from `ValueError` alone and was raised
     from `distance/report.py`, so it was the one library error outside
-    `pyXCTSKError` — and `convert` and `distances` caught two different tuples
+    `pyXCTSKError`, and `convert` and `distances` caught two different tuples
     because of it. A sixth library error would have meant editing `cli.py`.
     """
 

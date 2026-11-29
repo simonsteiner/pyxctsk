@@ -3,7 +3,7 @@
 Around thirty tasks were hand-built across the suite, each spelling out a
 ``Turnpoint`` wrapping a ``Waypoint`` wrapping five keyword arguments, to vary
 one of them. Test setup became the bulk of the test, and what a case was
-actually about — this radius, that goal type — was buried in the shape of a
+actually about (this radius, that goal type) was buried in the shape of a
 task the reader already knows.
 
 These are for *made-up* tasks only. Real ones come from ``tests/corpus.py``;
@@ -81,8 +81,8 @@ def task(
 
     Args:
         *turnpoints: The course, in order. With none, two default ones are
-            used — a task needs turnpoints to have a goal at all, and most
-            cases do not care which.
+            used (a task needs turnpoints to have a goal at all, and most
+            cases do not care which).
         goal: The goal, or just its type for the common case.
         sss: The start of the speed section, if the case needs one.
         task_type: CLASSIC unless the case is about waypoints tasks.

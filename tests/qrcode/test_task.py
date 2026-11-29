@@ -260,7 +260,7 @@ class TestTheShapeIsDecidedOnce:
 
     `from_dict` dispatched on the payload's keys and `to_dict` on
     `task_type`, and `_CompetitionTaskType` reads the legacy `"W"` spelling
-    that the competition shape's `taskType` sometimes carried — so a payload
+    that the competition shape's `taskType` sometimes carried, so a payload
     read in one shape wrote itself in the other, and one round trip dropped
     the goal, the earth model, the takeoff window and every turnpoint radius,
     silently and with nothing to notice it by.
@@ -290,7 +290,7 @@ class TestTheShapeIsDecidedOnce:
 
         assert task.task_type is TaskType.WAYPOINTS
         # Not carried in the object either, so nothing can be lost between
-        # holding it and writing it — which is what "silently" meant.
+        # holding it and writing it, which is what "silently" meant.
         assert task.goal is None and task.earth_model is None
 
     @pytest.mark.parametrize("reference", reference_tasks(), ids=str)
@@ -308,7 +308,7 @@ class TestAnUnreadableSectionIsCarriedNotEaten:
 
     `g` and `s` are declared keys, and the passthrough excludes every declared
     key by construction, so a section of the wrong shape was neither read nor
-    carried — it was dropped, in the package whose docstring says the library
+    carried; it was dropped, in the package whose docstring says the library
     hands back anything it cannot interpret.
     """
 

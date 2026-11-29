@@ -55,7 +55,7 @@ class TestEveryKeyBelongsToARow:
 
     If a shape can write a key its table does not declare, the derived
     allow-list is wrong again and the passthrough will treat that key as
-    unknown on the way back in — reading it into ``unknown`` *and* writing it
+    unknown on the way back in, reading it into ``unknown`` *and* writing it
     from its own row, or worse, letting a carried key shadow it. Rendering the
     whole corpus and checking every emitted key against the shape that emitted
     it is what makes a bespoke row's undeclared key fail here rather than in a
@@ -120,7 +120,7 @@ class TestTablesAndModelsAgree:
     """A row names an attribute the class actually has.
 
     ``Shape.read`` ends in ``cls(**kwargs)``, so a misspelled ``attr`` is a
-    ``TypeError`` at the moment something parses — which for a row the corpus
+    ``TypeError`` at the moment something parses, which for a row the corpus
     does not exercise could be a long way from here.
     """
 

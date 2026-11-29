@@ -5,7 +5,7 @@ to a fixed set of strings is one of these, so an unknown value fails at parse
 time rather than moving through the library as an unchecked string.
 
 Kept apart from ``task.py`` so the spec's structural rules can live in
-``validation.py`` without importing the model they check — see that module.
+``validation.py`` without importing the model they check; see that module.
 The QR format holds these same enums and spells them as integers, through
 ``wire_int_codec`` codecs in its own field tables.
 """

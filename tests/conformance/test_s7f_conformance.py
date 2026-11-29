@@ -75,7 +75,7 @@ class TestGoalLineFollowsTheOptimizedRoute:
         """The case that showed the rule mattered.
 
         task_qoga_line's goal sits 2 259 m from the centre of a 3 000 m ESS
-        cylinder — inside it. The route therefore touches that cylinder on the
+        cylinder, inside it. The route therefore touches that cylinder on the
         far side and arrives from the opposite direction to the one the centre
         suggests, so the 2024 rule drew the line nearly *parallel* to the real
         approach and put the control-zone semicircle behind the pilot.
@@ -143,7 +143,7 @@ class TestElevatedGoal:
         """Zero to 1000 m above the goal waypoint, inclusive.
 
         BASE_TASK marks ESS at turnpoint 1, so the goal is moved onto the ESS
-        here — otherwise the *other* rule fires and this one proves nothing.
+        here; otherwise the *other* rule fires and this one proves nothing.
         """
         issues = self._validate(
             {"type": "CYLINDER", "deadline": "18:00:00Z", "finishAltitude": altitude},
@@ -163,7 +163,7 @@ class TestElevatedGoal:
         assert [i.rule for i in issues] == [ValidationRule.FINISH_ALTITUDE_OUT_OF_RANGE]
 
     def test_a_ground_level_goal_is_not_checked(self):
-        """No elevated goal, no elevated-goal rules — BASE_TASK has ESS early."""
+        """No elevated goal, no elevated-goal rules; BASE_TASK has ESS early."""
         assert Task.from_json(task_json()).validate() == []
 
     def test_an_elevated_goal_elsewhere_than_the_ess_is_reported(self):
@@ -234,8 +234,8 @@ class TestRouteOptimizerConformance:
 
         The alternating method converges to a local optimum, and before
         multi-start these three tasks each had a shorter valid route reachable
-        by nothing more than moving the projection centre — `task_bevo` by
-        98.6 m. Every route compared here touches every cylinder in order, so
+        by nothing more than moving the projection centre (`task_bevo` by
+        98.6 m). Every route compared here touches every cylinder in order, so
         a shorter one is strictly better.
         """
         turnpoints = task_to_turnpoints(reference_task(name).task)
@@ -273,7 +273,7 @@ class TestRouteOptimizerConformance:
     def test_the_plane_is_rebuilt_from_the_corrected_path(self, monkeypatch):
         """§7.1.6 runs PathFinder twice, the second time on the found path.
 
-        "boundingBox_final = FindBoundingBox(correctedPath)" — so the centre
+        "boundingBox_final = FindBoundingBox(correctedPath)", so the centre
         the spec says to keep comes from the route, not from the turnpoints
         that produced it.
         """
@@ -312,7 +312,7 @@ class TestS7FShapesTheFormatCannotCarry:
     §6.2.1 gives every turnpoint cylinder an optional upper and lower altitude
     limit in metres AMSL, and §6.2.2 defines a line control zone anywhere in a
     task. XCTrack's format defines neither, so pyxctsk cannot promote them to
-    model fields without inventing keys for a format that is not ours — and a
+    model fields without inventing keys for a format that is not ours, and a
     reader would then be free to write them back out as though they were spec.
 
     What *is* in our hands is that a producer sending such keys does not lose
@@ -352,8 +352,8 @@ class TestS7FShapesTheFormatCannotCarry:
     def test_the_limits_are_never_interpreted(self):
         """Carried is not understood: nothing reads them as a real constraint.
 
-        A cylinder with altitude limits is the same cylinder to the optimizer
-        — S7F applies the limits when validating a *tracklog* crossing
+        A cylinder with altitude limits is the same cylinder to the optimizer:
+        S7F applies the limits when validating a *tracklog* crossing
         (§9.2.1), which is not something this library does.
         """
         plain = Task.from_json(task_json())

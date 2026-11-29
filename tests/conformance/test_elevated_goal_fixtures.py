@@ -107,7 +107,7 @@ def test_non_spec_finish_altitude_is_not_guessed(name):
     # `task.goal is not None`, which held for all eight only because
     # `__post_init__` wrote a CYLINDER goal onto every task with turnpoints.
     assert task.goal is None or task.goal.finish_altitude is None
-    # And the flown goal — the default applied — is a cylinder, not an
+    # And the flown goal (the default applied) is a cylinder, not an
     # elevated one.
     assert task.effective_goal is not None
     assert task.effective_goal.type is GoalType.CYLINDER
@@ -125,8 +125,8 @@ def test_roundtrip_matches_the_source(name):
     An empty description is dropped: empty and absent mean the same, and the QR
     format exists to save bytes.
 
-    There used to be a second — "a task that omits ``goal`` gains the
-    documented CYLINDER default" — because ``Task.__post_init__`` stored that
+    There used to be a second ("a task that omits ``goal`` gains the
+    documented CYLINDER default"), because ``Task.__post_init__`` stored that
     default on the model, from where the converter wrote it out. The default is
     ``Task.effective_goal`` now, derived where it is needed, so a payload
     without a ``g`` re-encodes without one.
@@ -220,7 +220,7 @@ class TestSeeYouSemantics:
         """Every leg after the first matches; the first differs by convention.
 
         SeeYou measures the opening leg from the takeoff *cylinder boundary*,
-        we from the takeoff *center* — the convention ADR 0002 chose to match
+        we from the takeoff *center*, the convention ADR 0002 chose to match
         XCTrack. On the 2-leg task the gap is exactly the 400 m takeoff radius.
         Legs beyond the first are independent validation of the optimizer
         against a second implementation.

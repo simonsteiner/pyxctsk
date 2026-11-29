@@ -7,13 +7,13 @@ These tests encode the acceptance criteria from the route-optimization audit
   tasks (within 0.1% and 50 m on 5+ tasks; reference values are rounded to
   0.1 km, so a 50 m quantization allowance applies),
 - optimized distance never exceeds the distance through centers (except for
-  concentric turnpoints, where touching semantics *require* flying back out —
-  behaviour XCTrack shares, see task_nohe).
+  concentric turnpoints, where touching semantics *require* flying back out,
+  behaviour XCTrack shares; see task_nohe).
 
 Everything here goes straight at the optimizer. The crossing, goal-line and
 convergence cases are `test_route_optimization_cases.py` and the earth model is
-`test_earth.py`. The pipeline that calls the optimizer —
-`DistanceReport`, cumulative distances, degenerate inputs — is
+`test_earth.py`. The pipeline that calls the optimizer
+(`DistanceReport`, cumulative distances, degenerate inputs) is
 `test_report_pipeline.py`; the optimizer's internals are
 `test_route_optimization.py`.
 """
@@ -144,7 +144,7 @@ class TestOneSolverOneProjection:
     ``TaskTurnpoint.optimal_point`` used to project onto a plane centred on
     *that turnpoint*, while the route optimizer projected onto the plane of
     the whole task area. Same paragraph of the spec (S7F §7.1.2), two
-    different answers — and every crossing-case test in
+    different answers, and every crossing-case test in
     ``test_route_optimization_cases.py`` aimed at the one the product does not
     use, so a fix made there could go green and ship nothing. The plane is a
     required argument of ``boundary_point`` now, so a test cannot reach the
@@ -172,7 +172,7 @@ class TestOneSolverOneProjection:
     def test_the_projection_is_the_only_difference(self):
         """Without the task's plane the answer moves, which is the point.
 
-        Not a defect — a plane centred on one turnpoint is a legitimate
+        Not a defect: a plane centred on one turnpoint is a legitimate
         reading of §7.1.2. What was wrong was having no way to ask for the
         other one, so the tests could not reach the shipped policy.
         """
@@ -218,7 +218,7 @@ class TestOneSolverOneProjection:
         goal = task_to_turnpoints(line_task)[-1]
         plane = LocalPlane.around([goal.center])
 
-        # ``radius == 0`` is the whole of "this is a LINE goal" here — the
+        # ``radius == 0`` is the whole of "this is a LINE goal" here: the
         # cylinder carried a ``goal_type`` label beside it that nothing read.
         assert goal.radius == 0
         assert plane_circle(goal, plane)[2] == 0.0

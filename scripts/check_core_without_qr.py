@@ -34,7 +34,7 @@ for module in ("PIL", "qrcode", "zxingcpp"):
         __import__(module)
     except ImportError:
         continue
-    print(f"❌ {module} is installed — run this in a venv without the `qr` extra")
+    print(f"❌ {module} is installed: run this in a venv without the `qr` extra")
     sys.exit(1)
 print("✅ the `qr` extra is absent, as this check requires")
 

@@ -22,7 +22,7 @@ class TestLineGoalWithoutAnApproach:
 
     The last turnpoint is dropped because a goal line replaces it. When the
     previous turnpoint sits at the goal's own coordinates there is no approach
-    azimuth, so there is no line — and the goal used to be dropped anyway,
+    azimuth, so there is no line, and the goal used to be dropped anyway,
     leaving nothing in either output to represent it.
     """
 

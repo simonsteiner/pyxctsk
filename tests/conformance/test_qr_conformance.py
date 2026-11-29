@@ -21,7 +21,7 @@ from tests.corpus import reference_task
 
 
 class TestCompressedQRScheme:
-    """Finding 3 — the ``XCTSKZ:`` zlib+base64 encoding.
+    """Finding 3: the ``XCTSKZ:`` zlib+base64 encoding.
 
     Spec: "The QR code can be also compressed using zlib format and converted
     using base64 encoding to ascii. This must be prefixed with a string
@@ -131,7 +131,7 @@ class TestEachQRShapeIsMeasuredAgainstItsOwnKeys:
         assert self._parsed().unknown == {"e": 1, "to": "09:00:00Z", "g": {"t": 2}}
 
     def test_they_are_not_read_into_attributes(self):
-        """Being unknown is the point — nothing may interpret them either."""
+        """Being unknown is the point; nothing may interpret them either."""
         parsed = self._parsed()
 
         assert (parsed.earth_model, parsed.takeoff, parsed.goal) == (None, None, None)
@@ -154,11 +154,11 @@ class TestEachQRShapeIsMeasuredAgainstItsOwnKeys:
 
 
 class TestWaypointsTaskEncoding:
-    """Findings 7 and 8 — the XC/Waypoints ``z`` carries three numbers.
+    """Findings 7 and 8: the XC/Waypoints ``z`` carries three numbers.
 
     Spec: the XC/Waypoints task is a "simple route from waypoints without
     cylinders", and its ``z`` is "polyline encoded coordinates with altitude"
-    — longitude, latitude, altitude. No radius.
+    (longitude, latitude, altitude). No radius.
     """
 
     def test_altitudes_survive_reading(self):

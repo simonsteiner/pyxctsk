@@ -73,7 +73,7 @@ def _plane_pcp_point(
 
     Finds the boundary point minimizing ``|p1 - x| + |x - p2|``. A coarse
     global scan brackets the minimum, then a bounded scalar minimization
-    refines it — robust for every endpoint configuration (both neighbours
+    refines it, robust for every endpoint configuration (both neighbours
     outside, or both inside, the circle).
 
     Args:
@@ -113,9 +113,9 @@ def plane_optimal_point(
     """Optimal point on a planar circle between two fixed neighbours (GetOptPi).
 
     Implements Algorithm 1 (GetoptPi) of Ding, Xie & Jiang: if the segment
-    between the neighbours crosses the circle boundary — which per their
+    between the neighbours crosses the circle boundary (which per their
     Theorem 1 is always the case when exactly one neighbour lies inside the
-    circle — the optimal point is the segment-circle intersection (*crossing*
+    circle), the optimal point is the segment-circle intersection (*crossing*
     case, adding no length). Otherwise (both neighbours outside with no
     intersection, or both inside) it is the *reflection* point-circle-point
     solution on the boundary.
@@ -148,7 +148,7 @@ def plane_optimal_point(
     #
     # This was written as two branches calling the same function on the same
     # arguments and returning the same interpolation, differing only in that
-    # root choice — the module's most delicate function, duplicated. The
+    # root choice: the module's most delicate function, duplicated. The
     # collapse is exact over 4000 randomized configurations spanning all four
     # inside/outside combinations.
     if not (prev_inside and next_inside):
@@ -281,7 +281,7 @@ def optimize_plane_route(
 
     Every point touches its own circle, the first and last included, and a
     zero-radius circle is touched at its centre. **No circle is special**: a
-    route that must start at a centre — a task's takeoff, under ADR 0002 — is
+    route that must start at a centre (a task's takeoff, under ADR 0002) is
     asked for by passing that circle with radius 0, which is what
     ``route_optimization`` does. Three deterministic placements seed
     alternating odd/even sweeps, and the shortest converged route wins.
@@ -306,7 +306,7 @@ def optimize_plane_route(
     # Every placement is settled and the shortest kept. ``min`` rather than a
     # running "strictly shorter than infinity" comparison: that one needed
     # ``assert best is not None`` to say a winner existed, and the assertion
-    # fired whenever every length overflowed — a radius near 1e308 — or was
+    # fired whenever every length overflowed (a radius near 1e308) or was
     # NaN. Whether such a route means anything on the earth is not a planar
     # question; ``LocalPlane.lon_lat`` refuses it on the way back.
     best = min(

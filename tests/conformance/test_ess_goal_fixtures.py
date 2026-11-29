@@ -1,6 +1,6 @@
 """Tests over the ESS/goal fixtures in ``tests/data/reference_tasks/ess-goal/``.
 
-Those tasks cover how the End of Speed Section relates to the goal — either as
+Those tasks cover how the End of Speed Section relates to the goal: either as
 the last turnpoint, or duplicated as a separate goal turnpoint with identical
 coordinates and radius. The main corpus barely exercises either shape. See the
 directory's README for provenance and for what each file contributes.
@@ -129,14 +129,14 @@ class TestIsEssGoalAsksTheLastTurnpoint:
 
     It used to find the *first* turnpoint marked ESS and compare it to the last
     one by value. ``Turnpoint`` is a plain dataclass, so on a task that flies
-    the same waypoint twice the comparison could match the wrong occurrence —
+    the same waypoint twice the comparison could match the wrong occurrence,
     the hazard ``TaskDrawing.features`` avoids by comparing identity.
     Asking the goal what it is needs neither.
     """
 
     @staticmethod
     def repeated(type: TurnpointType | None = None) -> Turnpoint:
-        """The same waypoint, flown twice — value-equal but for its role."""
+        """The same waypoint, flown twice, value-equal but for its role."""
         return build_turnpoint("X", 47.0, 8.0, radius=400, type=type)
 
     def test_an_earlier_ess_does_not_make_the_goal_the_ess(self):

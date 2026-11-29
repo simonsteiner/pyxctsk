@@ -17,7 +17,7 @@ Now ``parse_task`` never touches the filesystem, and ``load_task`` always does.
 The auto-detection works by trying an ordered list of focused format adapters,
 one per supported format. **Each adapter answers two questions independently:
 does the input look like my format, and can I read it?** That is what
-:class:`FormatAdapter` is — a name, a ``recognizes`` and a ``read`` — and it is
+:class:`FormatAdapter` is (a name, a ``recognizes`` and a ``read``), and it is
 what keeps every format's recognition beside its parsing.
 
 The recognition question is not decoration. Without it, "not my format" could
@@ -26,14 +26,14 @@ accepted *any* JSON object, so ``{}`` read as a task and a ten-turnpoint
 ``.xctsk`` document read as a task with **zero** turnpoints and its whole
 content in ``unknown``. Only this tuple's order kept that from happening, and
 the error path re-derived each adapter's predicate a second time, in
-``_unrecognized``, where it could drift unseen — and where, for a JSON object,
+``_unrecognized``, where it could drift unseen, and where, for a JSON object,
 it could never run at all.
 
 Two rules follow, and each was a defect before:
 
 - **The key sets are derived from the shapes** (:data:`FULL_FORMAT_ONLY_KEYS`,
   :data:`QR_FORMAT_ONLY_KEYS`), not listed here, so they cannot disagree with
-  what the shapes actually read — the same reason ``KNOWN_KEYS`` is derived.
+  what the shapes actually read, the same reason ``KNOWN_KEYS`` is derived.
 - **A recognized input that cannot be read raises**, naming the reason, rather
   than falling through to an adapter whose format it is not.
 
@@ -65,8 +65,8 @@ from .qrcode.task import (
     QRCodeTask,
 )
 
-# Both QR schemes the spec defines, as the bytes the URL adapter recognizes —
-# bytes, so recognizing one never needs the payload to be text. XCTSKZ: is
+# Both QR schemes the spec defines, as the bytes the URL adapter recognizes
+# (bytes, so recognizing one never needs the payload to be text). XCTSKZ: is
 # checked first because XCTSK: is not a prefix of it, but keeping them ordered
 # makes the intent obvious.
 _QR_SCHEMES = tuple(
@@ -75,7 +75,7 @@ _QR_SCHEMES = tuple(
 
 # File extensions a task is commonly saved under. Used only to hint, when a
 # string handed to parse_task is not a payload, that it may have been meant as
-# a path — never to decide to open it.
+# a path, never to decide to open it.
 _FILE_EXTENSIONS = (".xctsk", ".json", ".png", ".jpg", ".jpeg")
 
 
@@ -182,7 +182,7 @@ class Input:
 
         True for a document that decoded, for one that decoded but holds a
         value no JSON document can carry (a bare ``NaN``), and for one that
-        did not decode — a truncated payload starting with ``{`` parsed as far
+        did not decode: a truncated payload starting with ``{`` parsed as far
         as being JSON-shaped, and saying so is more use than "invalid format".
         """
         decoded = self.document is not _NOT_JSON or (
@@ -198,7 +198,7 @@ class FormatAdapter:
     Attributes:
         name: The format, for the error a failed read raises.
         recognizes: Whether this input is this format. Cheap, total, and never
-            the same question as "does it parse" — see the module docstring.
+            the same question as "does it parse" (see the module docstring).
         read: The payload as it arrived. Called only when ``recognizes`` said
             yes, and free to raise :class:`~pyxctsk.InvalidFormatError` with the
             reason rather than returning None.
@@ -224,7 +224,7 @@ def _read_xctsk_url(inp: Input) -> Arrived:
     """Read the compact ``XCTSK:`` and ``XCTSKZ:`` URL formats.
 
     Raises:
-        InvalidFormatError: If the scheme is right but the payload is not —
+        InvalidFormatError: If the scheme is right but the payload is not,
             including a payload that is not UTF-8 text.
     """
     scheme = inp.raw.split(b":", 1)[0].decode("ascii")
@@ -353,7 +353,7 @@ def _unrecognized(inp: Input) -> InvalidFormatError:
 
     The image cases belong to the image adapter and the file cases to
     :func:`load_task`. What is left here is JSON that is not a task, and text
-    that reads like a file name — which is worth saying, because
+    that reads like a file name, which is worth saying because
     ``parse_task`` does not open files.
 
     Args:
@@ -370,7 +370,7 @@ def _unrecognized(inp: Input) -> InvalidFormatError:
         return InvalidFormatError("looks like JSON, but it is not a task in any format")
     if inp.text is not None and inp.text.strip().lower().endswith(_FILE_EXTENSIONS):
         return InvalidFormatError(
-            "invalid format — this looks like a file name; "
+            "invalid format: this looks like a file name; "
             "parse_task reads payloads, load_task reads files"
         )
     return InvalidFormatError("invalid format")
@@ -383,11 +383,11 @@ def parse_task(data: bytes | str, strict: bool = False) -> Task:
     :func:`load_task` for a path.
 
     Args:
-        data: The payload — task JSON, an ``XCTSK:``/``XCTSKZ:`` string, or
+        data: The payload: task JSON, an ``XCTSK:``/``XCTSKZ:`` string, or
             the bytes of a QR code image.
-        strict: If True, validate the payload *as it arrived* — through
+        strict: If True, validate the payload *as it arrived* (through
             :meth:`Task.validate` for the full format or
-            :meth:`QRCodeTask.validate` for the compact one — and reject
+            :meth:`QRCodeTask.validate` for the compact one) and reject
             anything that breaks the spec's structural rules. Off by default so
             that a malformed task can still be read, inspected and converted.
 
@@ -397,7 +397,7 @@ def parse_task(data: bytes | str, strict: bool = False) -> Task:
     Raises:
         EmptyInputError: If input is empty.
         InvalidFormatError: If no adapter recognizes the input, or if the one
-            that does cannot read it. The message names which failure it was —
+            that does cannot read it. The message names which failure it was:
             an image with no QR code, an image with the optional QR
             dependencies missing, JSON that is not a task, or a recognized
             format whose payload is malformed.
@@ -421,8 +421,8 @@ def parse_task(data: bytes | str, strict: bool = False) -> Task:
         raise _unrecognized(inp)
 
     # Validate what arrived, before converting it. Each format answers for
-    # itself — Task.validate() and QRCodeTask.validate() both present a
-    # TaskStructure to the same rules — so a violation is reported against the
+    # itself (Task.validate() and QRCodeTask.validate() both present a
+    # TaskStructure to the same rules), so a violation is reported against the
     # payload rather than against the converter's inventions.
     if strict:
         issues = arrived.validate()
@@ -437,7 +437,7 @@ def load_task(path: str | os.PathLike[str], strict: bool = False) -> Task:
 
     The file's bytes go to :func:`parse_task`, so a ``.xctsk`` document, a text
     file holding an ``XCTSK:`` string and a QR code image are all read the same
-    way — by what they contain, not by their extension.
+    way: by what they contain, not by their extension.
 
     Args:
         path: The file to read.
@@ -447,8 +447,8 @@ def load_task(path: str | os.PathLike[str], strict: bool = False) -> Task:
         Task: Parsed Task object.
 
     Raises:
-        InvalidFormatError: If the file cannot be read — naming the OS's
-            reason — or does not hold a task.
+        InvalidFormatError: If the file cannot be read (naming the OS's
+            reason) or does not hold a task.
         EmptyInputError: If the file is empty.
         TaskValidationError: If ``strict`` and the task is structurally invalid.
     """

@@ -1,8 +1,8 @@
 """The reference corpus, discovered once.
 
 ``tests/paths.py`` says *where* the corpus lives. This says *what it is*: three
-parallel directories keyed by task stem — the input `.xctsk`, the reference
-metadata with its pre-computed distances, and the expected ``XCTSK:`` string —
+parallel directories keyed by task stem (the input `.xctsk`, the reference
+metadata with its pre-computed distances, and the expected ``XCTSK:`` string),
 which together describe one task in three representations.
 
 The pairing rule used to be re-implemented per consumer: the accuracy tests
@@ -10,7 +10,7 @@ globbed and sorted, ``test_task_distances`` globbed unsorted into a
 differently-shaped dict, ``test_codec`` paired two directories inline twice, and
 the former monolithic conformance test parametrized over QR strings alone. Four
 discoveries, two sort orders, and nothing that could notice the corpus was not
-in step with itself — which it was not: ``qrcode_string/task_dami.txt`` was a
+in step with itself, which it was not: ``qrcode_string/task_dami.txt`` was a
 byte-identical copy of ``task_dami_route.txt`` under a stem no task had, and
 only one of the four consumers ever saw it.
 
@@ -157,8 +157,8 @@ def reference_task(stem: str) -> ReferenceTask:
 def tasks_with_reference_distance() -> list[ReferenceTask]:
     """Return the tasks whose metadata carries an optimized distance.
 
-    Not every reference task does — the XC/Waypoints ones have no course to
-    optimize — so the accuracy tests take this subset rather than skipping
+    Not every reference task does (the XC/Waypoints ones have no course to
+    optimize), so the accuracy tests take this subset rather than skipping
     inside the test body.
 
     Returns:

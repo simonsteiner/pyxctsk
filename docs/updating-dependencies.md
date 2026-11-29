@@ -21,7 +21,7 @@ How to bump pyxctsk's dependencies. Setting up the environment is in
 
    After editing `pyproject.toml`, run `uv lock` to refresh `uv.lock`.
 6. **Test**: `uv sync --all-extras && uv run pytest`
-7. **Re-run the checkers whenever `ruff`, `mypy` or `rumdl` moved** — a tool bump
+7. **Re-run the checkers whenever `ruff`, `mypy` or `rumdl` moved**: a tool bump
    changes what they report, and none of them shows up in the test suite:
 
     ```bash

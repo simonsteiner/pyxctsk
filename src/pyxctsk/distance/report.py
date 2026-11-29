@@ -1,9 +1,9 @@
-"""The S7F distance report — the numbers pyxctsk publishes about one task.
+"""The S7F distance report: the numbers pyxctsk publishes about one task.
 
 This is the surface another implementation diffs against: the two distances
 S7F §7.2 defines, the centre distance it does *not*, every reading of that
 number, and the optimized crossing point per turnpoint. Exchange the points
-rather than the totals — a total says two implementations disagree, the points
+rather than the totals: a total says two implementations disagree, the points
 say where. See ``docs/s7f-distance-reference.md``.
 
 It lives here rather than in ``cli.py``, where it was written, because it is a
@@ -12,8 +12,8 @@ could only be reached by running the CLI, so every test of *what the report
 says* had to build a runner, invoke a command, assert an exit code and parse
 stdout; the documentation told a library user to hand-roll the whole thing from
 four imports, and that snippet crashed on a task with no speed section. The
-numbers were also selected twice — once to build the dict, once to read it back
-out by string key for the text rendering — and the two had already drifted on
+numbers were also selected twice (once to build the dict, once to read it back
+out by string key for the text rendering), and the two had already drifted on
 what a missing value means.
 
 So the report is one value with two renderings: :meth:`DistanceReport.as_dict`
@@ -46,7 +46,7 @@ S7F_EDITION = "2026 V1.0"
 #:
 #: :class:`DistanceReport` checks it at construction, so every way of building
 #: a report refuses alike.
-#: :class:`~pyxctsk.distance.MeasuredTask` deliberately does not check it — a
+#: :class:`~pyxctsk.distance.MeasuredTask` deliberately does not check it: a
 #: drawing of a one-turnpoint task is still a drawing.
 MIN_TURNPOINTS_FOR_DISTANCE = 2
 
@@ -148,7 +148,7 @@ class DistanceReport:
         """§7.2's second distance, or None when the task has no SSS/ESS pair.
 
         Derived on first use rather than at construction. It is a second route
-        optimization — S7F measures ``taskToESS`` separately — so it is not run
+        optimization (S7F measures ``taskToESS`` separately), so it is not run
         for a report that never reads it.
         """
         return SpeedSection.from_measured_task(self.measured)
@@ -203,8 +203,8 @@ class DistanceReport:
 
         Read off the *route*, which is where the legs were measured, rather
         than off the task, which is only where the choice was declared. The two
-        cannot disagree now — ``MeasuredTask`` refuses a route measured on
-        another earth — but the route is still the honest source.
+        cannot disagree now (``MeasuredTask`` refuses a route measured on
+        another earth), but the route is still the honest source.
 
         ``earth.name_of`` owns the two names and the "missing means WGS84"
         rule, so this module does not have to know them.
@@ -233,7 +233,7 @@ class DistanceReport:
 
     @property
     def center_distance_m(self) -> float | None:
-        """The published distance through centres — a convention, not a rule.
+        """The published distance through centres: a convention, not a rule.
 
         The reading named by :data:`~pyxctsk.distance.PROPOSED_READING`. S7F
         defines no such number; see :mod:`~pyxctsk.distance.center_distance`.
@@ -256,7 +256,7 @@ class DistanceReport:
         Returns:
             A row per turnpoint, in task order, each carrying the turnpoint's
             centre and radius, the optimized crossing point, and the distance
-            along the route to it — optimized, and through centres.
+            along the route to it (optimized, and through centres).
         """
         cumulative = self.measured.cumulative_m()
         # The centre column's prefix, from the module that owns the convention.
@@ -307,7 +307,7 @@ class DistanceReport:
         """Render the report for a human rather than a diff.
 
         Reads the same fields :meth:`as_dict` does, rather than reading its
-        output back out by string key — which is how the two came to disagree
+        output back out by string key, which is how the two came to disagree
         about what a missing value means.
 
         Returns:

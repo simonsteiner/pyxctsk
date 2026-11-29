@@ -1,4 +1,4 @@
-"""What the installed package says about itself — its version.
+"""What the installed package says about itself: its version.
 
 A leaf module because three places need this string and none of them may
 import the others: :mod:`pyxctsk.cli` for ``--version``,
@@ -18,7 +18,7 @@ There were two answers, and they failed differently. ``__init__`` called
 
 from importlib.metadata import PackageNotFoundError, version
 
-#: What the version reads as when the package is not installed — a source
+#: What the version reads as when the package is not installed (a source
 #: checkout run in place, which is exactly when ``importlib.metadata`` has
 #: nothing to find.
 UNKNOWN_VERSION = "unknown"

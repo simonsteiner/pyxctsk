@@ -255,7 +255,7 @@ class SSS:
         """Create from dictionary.
 
         ``direction`` is obsolete. The spec has readers ignore it, which here
-        means nothing acts on the value — not that it is discarded: a task
+        means nothing acts on the value, not that it is discarded: a task
         carrying one keeps it through a round-trip, and one that omits it, or
         leaves it null or empty, falls back to
         :data:`OBSOLETE_DIRECTION_DEFAULT`.
@@ -292,7 +292,7 @@ class Goal:
     """Represents a goal for a task.
 
     For goal type LINE, the radius of the last turnpoint represents half of the
-    goal line's total length. The line itself is not stored here — it is derived
+    goal line's total length. The line itself is not stored here; it is derived
     from that radius by
     :func:`~pyxctsk.distance.goal_line.goal_line_length_from_turnpoints`, which
     is the single source of that rule. Which way it faces is
@@ -316,8 +316,8 @@ class Goal:
     unknown: dict[str, Any] = field(default_factory=dict)
 
     #: The non-spec key older versions wrote, read and deliberately discarded
-    #: rather than carried. It is always twice the last turnpoint's radius —
-    #: which is what the spec already says that radius means — so a task whose
+    #: rather than carried. It is always twice the last turnpoint's radius
+    #: (which is what the spec already says that radius means), so a task whose
     #: two disagree has one wrong number, and echoing it back would preserve
     #: it. Everything else this class does not define is carried verbatim;
     #: naming this one here is what makes the drop a decision rather than an
@@ -331,7 +331,7 @@ class Goal:
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for JSON serialization.
 
-        The spec's goal object has exactly three keys — ``type``, ``deadline``
+        The spec's goal object has exactly three keys: ``type``, ``deadline``
         and ``finishAltitude``. The non-spec ``lineLength`` older versions wrote
         is deliberately not emitted: it is always twice the last turnpoint's
         radius, which is what the spec already says that radius means, so
@@ -349,7 +349,7 @@ class Goal:
         The non-spec ``lineLength`` older versions wrote is ignored: it is
         always twice the last turnpoint's radius, so it carries nothing the
         turnpoints do not already say. It is on :attr:`KNOWN_KEYS` via
-        :attr:`IGNORED_KEYS` for that reason — otherwise the unknown-key
+        :attr:`IGNORED_KEYS` for that reason; otherwise the unknown-key
         passthrough would carry it back out.
 
         Args:

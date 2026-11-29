@@ -139,7 +139,7 @@ def load_json(text: str | bytes) -> Any:
 
 
 #: The layouts a JSON output is written in, one per kind of output: ``compact``
-#: for a wire payload (the task file, the QR string — no space after ``,`` or
+#: for a wire payload (the task file, the QR string; no space after ``,`` or
 #: ``:``), ``line`` for one line as :func:`json.dumps` spaces it by default
 #: (GeoJSON), ``indented`` for a document a person reads (the distance report).
 #: Named rather than spelled as ``separators=``/``indent=`` at each call site,
@@ -160,7 +160,7 @@ def dump_json(value: Any, *, layout: JsonLayout) -> str:
     a character outside ASCII is written as itself, never as a ``\u`` escape.
     The two spellings are one JSON value, but four call sites chose between
     them independently, so a waypoint named ``Château`` came out one way in the
-    task and QR formats and the other in GeoJSON and the distance report — and
+    task and QR formats and the other in GeoJSON and the distance report, and
     the fix that reached two of them could not reach the other two. Only the
     layout is each output's own, and it is one of :data:`JsonLayout`'s.
 

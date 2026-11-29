@@ -21,7 +21,7 @@ from tests.conformance._support import BASE_TASK, task_json
 
 
 class TestManufacturerExtensions:
-    """Finding 2 — manufacturer extensions must survive verbatim.
+    """Finding 2: manufacturer extensions must survive verbatim.
 
     Spec: the root ``extensions`` list holds objects each with an obligatory
     ``id``; ``turnpoints[i].extensions`` must be "in the same order as the
@@ -90,7 +90,7 @@ class TestManufacturerExtensions:
 
         ``p`` was a pyxctsk-only polyline of the turnpoint coordinates. It sat
         on the KNOWN_KEYS allow-list, so an incoming ``p`` was captured into a
-        field that ``to_dict`` never wrote — the exact round-trip loss the
+        field that ``to_dict`` never wrote: the exact round-trip loss the
         unknown-key passthrough exists to prevent, hidden by the allow-list.
         """
         from pyxctsk.qrcode.task import QRCodeTask
@@ -121,8 +121,8 @@ class TestUnknownKeysNeverCrossIntoAForeignSlot:
 
     ``unknown`` means "a key the format it arrived in does not define", so it
     only means anything relative to that format. Copied across the seam it kept
-    its spelling but changed namespace: a full-format turnpoint's ``t`` — a key
-    that format spells ``type`` — landed in the QR format's *type* slot, and
+    its spelling but changed namespace: a full-format turnpoint's ``t`` (a key
+    that format spells ``type``) landed in the QR format's *type* slot, and
     the payload written from it could not be read back at all.
 
     ``write_passthrough``'s never-shadow rule cannot catch this. ``t`` is
@@ -130,7 +130,7 @@ class TestUnknownKeysNeverCrossIntoAForeignSlot:
     is free and the foreign key wins.
     """
 
-    #: The goal turnpoint of BASE_TASK, which has no type — so no ``t``.
+    #: The goal turnpoint of BASE_TASK, which has no type, so no ``t``.
     PLAIN = 2
 
     def _task_with(self, **extras) -> Task:
@@ -162,7 +162,7 @@ class TestUnknownKeysNeverCrossIntoAForeignSlot:
         assert parse_task(qr_string).turnpoints[self.PLAIN].type is None
 
     def test_a_key_neither_format_defines_still_crosses(self):
-        """Only colliding keys are dropped — SeeYou's extras must survive."""
+        """Only colliding keys are dropped; SeeYou's extras must survive."""
         emitted = json.loads(self._task_with(zz="kept").to_qr_code_task().to_json())
 
         assert emitted["t"][self.PLAIN]["zz"] == "kept"
@@ -172,7 +172,7 @@ class TestUnknownKeysNeverCrossIntoAForeignSlot:
 
         The full format writes ``takeoff`` only when the task has one, so on a
         task without one the slot is free and a carried ``takeoff`` would be
-        emitted as the takeoff object — a string where the spec says object.
+        emitted as the takeoff object, a string where the spec says object.
         """
         from pyxctsk.qrcode.task import QRCodeTask
 
@@ -191,7 +191,7 @@ class TestNestedShapesCarryUnknownKeys:
     ``Task`` and ``Turnpoint`` each had a ``KNOWN_KEYS`` allow-list and an
     ``unknown`` field. The objects nested inside them did not, so a non-spec key
     in a ``waypoint``, ``sss``, ``goal`` or ``takeoff`` was read past and
-    dropped — the same round-trip loss the passthrough exists to prevent, one
+    dropped: the same round-trip loss the passthrough exists to prevent, one
     level down.
     """
 
@@ -266,7 +266,7 @@ class TestNestedShapesCarryUnknownKeys:
 
         The QR format flattens the waypoint into its turnpoint and the takeoff
         into root ``to``/``tc``, so there is no dict on the other side that
-        these keys belong to — and merging them upwards would leave nothing to
+        these keys belong to, and merging them upwards would leave nothing to
         split them apart by on the way back.
         """
         emitted = json.loads(self._task().to_qr_code_task().to_json())
@@ -346,7 +346,7 @@ class TestWaypointsFormatPreservesExtras:
         assert emitted == self.SOURCE
 
     def test_a_plain_waypoints_task_gains_nothing(self):
-        """Absent extras must stay absent — no empty "x" appearing."""
+        """Absent extras must stay absent, with no empty "x" appearing."""
         from pyxctsk.qrcode.task import QRCodeTask
 
         plain = {"T": "W", "V": 2, "t": [{"n": "WPT1", "z": "|dz~FligrB?"}]}

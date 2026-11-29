@@ -10,8 +10,8 @@ if TYPE_CHECKING:
     from .model.validation import ValidationIssue
 
 #: What to install for QR *image* handling, named once. Two modules tell a user
-#: this — :mod:`pyxctsk.parser` when an image cannot be read and
-#: :mod:`pyxctsk.qrcode.image` when one cannot be written — and it lives here
+#: this (:mod:`pyxctsk.parser` when an image cannot be read and
+#: :mod:`pyxctsk.qrcode.image` when one cannot be written), and it lives here
 #: beside :class:`MissingQRCodeSupportError`, the error that reports it, rather
 #: than being spelled out at each site. The spelling matters: the message used
 #: to name the ``web`` extra, which is flask.
@@ -46,7 +46,7 @@ class TaskValidationError(pyXCTSKError):
     violation without matching on the English message, so this is typed:
     ``except TaskValidationError as e: e.issues[0].rule`` type-checks. The
     import is under ``TYPE_CHECKING`` because the cycle it avoids is a runtime
-    one, through ``model/__init__`` — ``validation`` itself imports only
+    one, through ``model/__init__``: ``validation`` itself imports only
     ``model.enums``, and never these exceptions.
 
     Attributes:
@@ -65,7 +65,7 @@ class MissingQRCodeSupportError(pyXCTSKError, ImportError):
 
     Both bases are load-bearing. ``pyXCTSKError`` puts it in this library's
     hierarchy, so the CLI's ``except (pyXCTSKError, OSError)`` reports it as a
-    user-facing error rather than letting a traceback out — which it did once
+    user-facing error rather than letting a traceback out, which it did once
     that catch was narrowed from a bare ``except Exception``. ``ImportError``
     keeps every existing ``except ImportError`` around
     :func:`~pyxctsk.generate_qrcode_image` working, since that is the type it
@@ -85,7 +85,7 @@ class TooFewTurnpointsError(pyXCTSKError, ValueError):
     ``except ValueError`` working, since that is the type it has always raised.
 
     It was raised from ``distance/report.py`` and descended from ``ValueError``
-    alone, so it was the one library error outside the hierarchy — and the CLI
+    alone, so it was the one library error outside the hierarchy, and the CLI
     paid for it directly, in two commands with two different catch tuples
     (``except (pyXCTSKError, OSError)`` for ``convert``, the same plus this for
     ``distances``). A sixth library error would have meant editing ``cli.py``.
@@ -102,8 +102,8 @@ class MalformedPayloadError(pyXCTSKError, ValueError):
 
     Attributes:
         reason: What was wrong, without the location.
-        path: Where, as keys and indices from the payload's root — e.g.
-            ``turnpoints[0].waypoint`` — or empty for the root itself.
+        path: Where, as keys and indices from the payload's root (e.g.
+            ``turnpoints[0].waypoint``), or empty for the root itself.
     """
 
     def __init__(self, reason: str, path: str = ""):
@@ -162,7 +162,7 @@ class UnmeasurableRouteError(pyXCTSKError):
     no finite way back. And a cylinder reaching past
     the far side of the earth has no boundary at all, which
     :func:`~pyxctsk.distance.earth.geodesic_destination` refuses wherever a
-    point is placed on one — a route point snapped onto it, its outline, a
+    point is placed on one: a route point snapped onto it, its outline, a
     goal line's end.
 
     It is not a ``ValueError``: unlike :class:`TooFewTurnpointsError` it has
@@ -173,14 +173,14 @@ class UnmeasurableRouteError(pyXCTSKError):
 class InvalidTimeOfDayError(pyXCTSKError, ValueError):
     """Raised when a time of day is not one.
 
-    Both of ``TimeOfDay``'s refusals raise it — a spelling that is not
-    ``HH:MM:SSZ``, and a field out of range — in one wording. The second used
+    Both of ``TimeOfDay``'s refusals raise it (a spelling that is not
+    ``HH:MM:SSZ``, and a field out of range) in one wording. The second used
     to be a bare ``ValueError``, so ``ValueError`` is kept for the reason
     :class:`TooFewTurnpointsError` states.
 
     Attributes:
-        time_str: The value that is not a time, as it arrived — usually a
-            string, but whatever the wire carried for one that is not.
+        time_str: The value that is not a time, as it arrived (usually a
+            string, but whatever the wire carried for one that is not).
         reason: Why it is not one. Defaults to the spelling, the one reason
             the parser has.
     """

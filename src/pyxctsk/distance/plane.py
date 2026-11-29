@@ -6,7 +6,7 @@ is that plane: how it is scaled (:func:`ltm_scale_factor`), where it is centred
 (:func:`task_area_center`), and the value carrying both plus the earth it was
 built on (:class:`LocalPlane`).
 
-Split out of ``turnpoint.py``. Nothing here knows what a turnpoint is — a
+Split out of ``turnpoint.py``. Nothing here knows what a turnpoint is: a
 caller projects a point, solves, and projects back.
 
 **A plane has edges, and this module owns them.** :meth:`LocalPlane.xy` and
@@ -16,7 +16,7 @@ are where a point it cannot represent is refused, with
 ``inf`` for the solver to choke on. That is not the same as refusing a cylinder
 larger than the earth: along the central meridian the inverse projection wraps
 round the globe and stays finite, so such a cylinder can pass through the
-plane — it is refused where a point is placed on its boundary, by
+plane; it is refused where a point is placed on its boundary, by
 :func:`~pyxctsk.distance.earth.geodesic_destination`, which owns the earth's
 far side.
 """
@@ -109,11 +109,11 @@ def task_area_center(
     the largest gap between neighbours exceeds 180° the box is the one that
     wraps *through* that gap rather than the one spanning nearly the globe.
     Averaging longitudes directly would put the centre of a task at ±180° out
-    near longitude 0 — half a world from the area of interest.
+    near longitude 0, half a world from the area of interest.
 
     Args:
-        points: (lat, lon) pairs in degrees — turnpoint centers, or the points
-            of an optimized route.
+        points: (lat, lon) pairs in degrees (turnpoint centers, or the points
+            of an optimized route).
 
     Returns:
         (lat, lon) of the bounding box's centre, in degrees.
@@ -157,7 +157,7 @@ class LocalPlane:
     The plane keeps the earth model it was built from. It has to: a planar
     solution is snapped back onto a cylinder boundary measured on that model
     (§7.1.7), and when the plane and the snap disagreed the answer was an
-    FAI-sphere boundary point placed from a WGS84 planar solution — the same
+    FAI-sphere boundary point placed from a WGS84 planar solution, the same
     paragraph answered two ways again, one layer down. Carrying it means the
     consumers stop taking it as a second argument nothing checked against the
     first.
@@ -180,7 +180,7 @@ class LocalPlane:
         """Return the plane centred on these points' task area (§7.1.6).
 
         Args:
-            centers: (lat, lon) pairs — one turnpoint's, or a whole task's.
+            centers: (lat, lon) pairs (one turnpoint's, or a whole task's).
             earth_model: Earth model selector (None means WGS84).
 
         Returns:
@@ -209,7 +209,7 @@ class LocalPlane:
 
         Raises:
             UnmeasurableRouteError: If the point has no finite image in this
-                plane — a Transverse Mercator projection has none a quarter
+                plane: a Transverse Mercator projection has none a quarter
                 of the globe from its central meridian, which is where the
                 far end of a task spanning half of it lies.
         """
@@ -225,8 +225,8 @@ class LocalPlane:
     def lon_lat(self, xy: tuple[float, float]) -> tuple[float, float]:
         """Return a planar point in geographic coordinates.
 
-        The axis order is the transformers' own — (lon, lat), not (lat, lon)
-        — because that is what :func:`snap_to_boundary` reads and what every
+        The axis order is the transformers' own ((lon, lat), not (lat, lon)),
+        because that is what :func:`snap_to_boundary` reads and what every
         caller here does with the result next. :meth:`xy` takes the other
         order, as its callers hold turnpoint centers that way.
 
@@ -238,7 +238,7 @@ class LocalPlane:
 
         Raises:
             UnmeasurableRouteError: If the planar point has no finite
-                geographic inverse — it lies thousands of kilometres out, where
+                geographic inverse: it lies thousands of kilometres out, where
                 a cylinder radius larger than the earth puts the route, or the
                 solver's lengths overflowed and it is not finite at all.
         """

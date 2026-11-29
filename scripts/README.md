@@ -164,7 +164,7 @@ scripts/
 ├── check_qr_deps.py           # Dependency verification
 ├── add_line_to_filenames.sh   # Adds `_line` to five line-goal tasks' downloaded files
 ├── goal_definition.txt        # Note on the spec's goal definition
-├── path_opt/                  # Earlier route-optimizer experiments and the Ding–Xie–Jiang paper
+├── path_opt/                  # Earlier route-optimizer experiments and the Ding-Xie-Jiang paper
 ├── task_viewer/               # Map viewer (see its README)
 ├── xctsk_files/               # Input for xcontest_xctsk_tool.py process
 └── downloaded_tasks/          # Output directory structure

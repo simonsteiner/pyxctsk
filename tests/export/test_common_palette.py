@@ -31,7 +31,7 @@ class TestColorValue:
     def test_kml_is_alpha_then_reversed_channels(self):
         """``aabbggrr``: KML puts alpha first and the channels backwards.
 
-        Hand-writing this is what went wrong in the writer — the course line
+        Hand-writing this is what went wrong in the writer: the course line
         read ``E64136ff``, the digits of ``#ff4136`` in CSS order after the
         alpha, which KML renders as ``#ff3641``.
         """
@@ -100,8 +100,8 @@ class TestOnePalette:
     def test_a_turnpoint_with_no_type_is_an_ordinary_one(self):
         """`type=None` is legal on the model, and the drawing normalizes it.
 
-        The two writers used to normalize it differently — KML to
-        `TurnpointType.NONE`, GeoJSON not at all — and agreed only because both
+        The two writers used to normalize it differently (KML to
+        `TurnpointType.NONE`, GeoJSON not at all) and agreed only because both
         lookups fell through to the same default. The cylinder feature is the one answer.
         """
         task = three_turnpoint_task(GoalType.CYLINDER)

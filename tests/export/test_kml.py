@@ -284,8 +284,8 @@ class TestTextXmlCannotCarry:
     r"""S3: a name JSON allows but XML 1.0 does not, in a KML document.
 
     ``"a\u0001"`` is valid JSON and valid UTF-8, so the reader keeps it; KML is
-    XML 1.0, which has no way to spell most C0 controls — not even as a
-    character reference — and simplekml's pretty-printer raised
+    XML 1.0, which has no way to spell most C0 controls (not even as a
+    character reference), and simplekml's pretty-printer raised
     ``xml.parsers.expat.ExpatError``, outside the library's error hierarchy.
     """
 

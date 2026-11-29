@@ -261,8 +261,8 @@ class TestStructuralValidation:
         """The whole point of naming a rule, and it did not typecheck.
 
         ``TaskValidationError.issues`` was ``Sequence[object]``, so the
-        documented way to use it — matching on ``issue.rule`` rather than on
-        the English message — failed mypy with *"object" has no attribute
+        documented way to use it (matching on ``issue.rule`` rather than on
+        the English message) failed mypy with *"object" has no attribute
         "rule"* for any downstream caller.
         """
         data = json.loads(task_json())
@@ -280,7 +280,7 @@ class TestStrictValidatesWhatArrived:
     """`--strict` checks the payload, not what converting it invented.
 
     Three of the four format adapters are the compact one, and they used to
-    call `to_task()` inside the adapter — so by the strict gate the payload was
+    call `to_task()` inside the adapter, so by the strict gate the payload was
     gone and `Task.validate()` reported on a conversion that had invented a
     version, a task type and a goal the payload never carried. That is the
     failure `model/validation.py` says the `TaskStructure` split exists to
@@ -331,7 +331,7 @@ class TestStrictValidatesWhatArrived:
         assert [str(i) for i in excinfo.value.issues] == [str(i) for i in qr.validate()]
 
     def test_lenient_parsing_still_reads_it(self):
-        """Validation is a report, not a gate — reading stays lenient."""
+        """Validation is a report, not a gate; reading stays lenient."""
         payload = self._bad_version_qr().to_string()
 
         # The converted Task declares the full format's version, not the 99

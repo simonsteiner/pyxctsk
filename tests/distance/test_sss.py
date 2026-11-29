@@ -1,7 +1,7 @@
 """The optimizer's behaviour on a task with a speed section.
 
 What is under test is route optimization, not a start-of-speed-section
-module: there is no longer one. `distance/sss.py` held four functions —
+module: there is no longer one. `distance/sss.py` held four functions:
 `calculate_sss_info` with zero callers anywhere and a test body of
 `assert True`, its two private helpers, and `calculate_optimal_sss_entry_point`,
 a one-line pass-through to `TaskTurnpoint.optimal_point` that only tests

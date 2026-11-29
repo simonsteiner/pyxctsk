@@ -1,8 +1,8 @@
-"""The S7F distance report — the surface another implementation diffs against.
+"""The S7F distance report: the surface another implementation diffs against.
 
 These used to live in `tests/test_cli.py`, where asserting *what the report
 says* meant building a runner, invoking a click command, checking an exit code
-and parsing stdout — because the report was two private functions inside
+and parsing stdout, because the report was two private functions inside
 `cli.py`. They assert on the value now. What is left in
 `test_cli_distances.py` is the wiring: that the command renders this report and
 writes it out.
@@ -151,12 +151,12 @@ class TestTheTwoRenderings:
 
 
 class TestTooFewTurnpoints:
-    """One turnpoint has no leg, so it has no distance — and no report.
+    """One turnpoint has no leg, so it has no distance and no report.
 
     The report refuses at construction, so no way of building one can skip the
     check. It used to sit in ``from_task`` alone, with a copy in
-    ``task_distances_from``, and ``from_measured_task`` — the third public way
-    in — answered a one-turnpoint task with a distance of 0.0.
+    ``task_distances_from``, and ``from_measured_task`` (the third public way
+    in) answered a one-turnpoint task with a distance of 0.0.
     """
 
     @pytest.mark.parametrize(
@@ -206,8 +206,8 @@ class TestTheEarthModelIsReadOffTheRoute:
     """The route is where the legs were measured; the task only declared it.
 
     `OptimizedRoute.earth_model` was set at both construction sites, documented
-    as "the model the legs were measured on", and read by nothing — in `src/`,
-    in `tests/` or in `scripts/`. Every consumer went back to the task instead,
+    as "the model the legs were measured on", and read by nothing (in `src/`,
+    in `tests/` or in `scripts/`). Every consumer went back to the task instead,
     so the one value that could tell a caller what a hand-built route was
     actually measured on was write-only.
     """

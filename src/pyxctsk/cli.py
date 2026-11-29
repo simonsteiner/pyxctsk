@@ -112,7 +112,7 @@ def _write_output(output_file: str | None, payload: str | bytes) -> None:
     """Write the converted payload to a file or stdout.
 
     The one place that knows output is UTF-8. None of the four write blocks
-    this replaces passed ``encoding=``, so they used the locale's — while the
+    this replaces passed ``encoding=``, so they used the locale's, while the
     data is UTF-8 and the KML even declares ``encoding="UTF-8"``. On a
     non-UTF-8 locale that raised (the text distance report contains ``§``, so
     it failed for every task); on Windows, whose default is cp1252, it wrote a
@@ -180,8 +180,8 @@ def convert(
     """Convert XCTrack task files between supported formats.
 
     Reads an XCTrack task from a file or stdin, parses it, and outputs the
-    converted result in the specified format — one of
-    ``renderer.OUTPUT_FORMATS`` — to a file or stdout. Both XCTSK: and XCTSKZ: inputs are accepted
+    converted result in the specified format (one of
+    ``renderer.OUTPUT_FORMATS``) to a file or stdout. Both XCTSK: and XCTSKZ: inputs are accepted
     regardless of this flag.
 
     Args:
@@ -240,7 +240,7 @@ def distances(
     pyxctsk aims to be a reference implementation of the S7F distance
     calculations, so this is the command another implementation should diff
     against. It reports §7.2's two distances, the task-board "distance through
-    centres" that S7F does *not* define — with every reading of it — and the
+    centres" that S7F does *not* define (with every reading of it), and the
     optimized crossing point for each turnpoint.
 
     Args:

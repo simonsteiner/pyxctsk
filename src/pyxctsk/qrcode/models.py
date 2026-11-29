@@ -6,8 +6,8 @@ This module defines immutable dataclasses representing the main components of an
 - QRCodeTakeoff: Takeoff open/close times
 - QRCodeTurnpoint: Turnpoint with compressed coordinate encoding
 
-Each class declares its wire mapping as a field table — see
-:mod:`pyxctsk.model.shape` — and its ``to_dict`` / ``from_dict`` are the two
+Each class declares its wire mapping as a field table (see
+:mod:`pyxctsk.model.shape`), and its ``to_dict`` / ``from_dict`` are the two
 traversals of it. The turnpoint has two tables rather than one, because the
 competition format and the simplified XC/Waypoints one are two shapes of the
 same class and each reads exactly what it writes.
@@ -51,8 +51,8 @@ from .encoding import (
 )
 
 # The integers this format spells the model's enums with. The QR models hold
-# the model's own enums — the integers are a spelling, not a second vocabulary
-# — so these tables are all there is to the format's "enums". Written out in
+# the model's own enums (the integers are a spelling, not a second vocabulary),
+# so these tables are all there is to the format's "enums". Written out in
 # full; ``tests/qrcode/test_conversion.py`` checks each covers its enum.
 
 #: ``g.t``: LINE is 1, CYLINDER (the default) 2.
@@ -61,7 +61,7 @@ GOAL_TYPE_WIRE = {GoalType.LINE: 1, GoalType.CYLINDER: 2}
 SSS_TYPE_WIRE = {SSSType.RACE: 1, SSSType.ELAPSED_TIME: 2}
 #: ``s.d``, OBSOLETE: ENTER is 1, EXIT 2.
 DIRECTION_WIRE = {Direction.ENTER: 1, Direction.EXIT: 2}
-#: ``t.t``: an ordinary turnpoint is 0 or no key at all, and reads as no type —
+#: ``t.t``: an ordinary turnpoint is 0 or no key at all, and reads as no type,
 #: which is what the full format's empty ``type`` reads as too.
 TURNPOINT_TYPE_WIRE = {
     TurnpointType.TAKEOFF: 1,
@@ -95,8 +95,8 @@ class QRCodeGoal:
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for JSON serialization.
 
-        Keys are emitted in the order tools.xcontest.org uses — ``d``, ``fa``,
-        ``t`` — so output stays byte-identical to the reference producer. That
+        Keys are emitted in the order tools.xcontest.org uses (``d``, ``fa``,
+        ``t``), so output stays byte-identical to the reference producer. That
         order is the table's row order.
         """
         return QR_GOAL_SHAPE.write(self)
@@ -127,7 +127,7 @@ class QRCodeSSS:
     Fields correspond to JSON format:
     - type: Start type - RACE (1) or ELAPSED_TIME (2)
     - direction: OBSOLETE. Read and carried so a round-trip does not lose it,
-      but never interpreted — nothing behaves differently for ENTER or EXIT.
+      but never interpreted; nothing behaves differently for ENTER or EXIT.
       Absent, it falls back to the same value the full format's ``SSS`` uses.
     - time_gates: Array of time gates for start timing
     - unknown: Keys this format does not define, preserved verbatim
@@ -180,7 +180,7 @@ class QRCodeTakeoff:
     that is not an object on the wire: ``QRCodeTask`` flattens it to the root
     keys ``to`` and ``tc`` and rebuilds this ``{"o": …, "c": …}`` to read it
     back. No payload is ever handed to :meth:`from_dict` unfiltered, so an
-    ``unknown`` here could never hold anything — those keys are the task's, and
+    ``unknown`` here could never hold anything: those keys are the task's, and
     are on its allow-list.
     """
 
@@ -264,11 +264,11 @@ class QRCodeTurnpoint:
         The ``z`` field is the only source of coordinates, and its length says
         which format it is: four numbers for a competition turnpoint
         (lon, lat, altitude, radius), three for an XC/Waypoints one
-        (lon, lat, altitude — a route "without cylinders", hence radius 0).
+        (lon, lat, altitude; a route "without cylinders", hence radius 0).
         That dispatch is on the value, so it is the same in both shapes.
 
         Both formats require ``z``, so a payload without one is malformed
-        rather than a turnpoint at 0°N 0°E — inventing coordinates would put
+        rather than a turnpoint at 0°N 0°E: inventing coordinates would put
         the task in the Gulf of Guinea and report it as read successfully.
 
         Args:
@@ -289,15 +289,15 @@ class QRCodeTurnpoint:
 class _PolylineCoordinates(Field):
     """The one key that carries four numbers, or three.
 
-    ``z`` is the turnpoint's whole geometry — longitude, latitude, altitude and
-    (in the competition format) radius — polyline-encoded into a single string.
+    ``z`` is the turnpoint's whole geometry (longitude, latitude, altitude and,
+    in the competition format, radius), polyline-encoded into a single string.
     One row over four attributes, which is why a field owns keys rather than a
     key owning a field.
 
     Reading does not depend on which shape asked: the number count says which
     encoding it is, so a three-number ``z`` in a competition payload is a
     waypoint turnpoint with radius 0 rather than an error. The count is the
-    only check made here — whether ``z`` is a polyline at all is the
+    only check made here; whether ``z`` is a polyline at all is the
     decoder's, so a truncated competition turnpoint is refused there rather
     than counted as a waypoint.
 
@@ -353,7 +353,7 @@ def _no_turnpoint_type(raw: Any) -> bool:
 
     The integer is read by :data:`INTEGER`, the rule every other wire integer
     follows, so ``"0"`` is no type exactly as ``0`` is. What ``INTEGER``
-    refuses — ``false``, say — is not absent either, and the codec then says
+    refuses (``false``, say) is not absent either, and the codec then says
     why.
     """
     if raw is None:

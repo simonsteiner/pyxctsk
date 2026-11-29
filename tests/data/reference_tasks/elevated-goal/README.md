@@ -1,28 +1,28 @@
 # Elevated-goal fixtures
 
-Real tasks that set an elevated goal, in **two different encodings** — which is
+Real tasks that set an elevated goal, in **two different encodings**, which is
 the point of keeping them together. Exercised by
 `tests/conformance/test_elevated_goal_fixtures.py`.
 
 | files | producer | where the finish altitude lives | datum |
 | --- | --- | --- | --- |
-| `xcontest-conformant.*` | tools.xcontest.org | `goal.finishAltitude` / `g.fa` — as the spec defines | **300 m AGL** above the last turnpoint |
-| `task1`–`task8`, `seeyou-*` | SeeYou Navigator (confirmed — created in the app by the person who collected them) | root `"o": {"v": 2, "fa": 1220}` — not a spec field | **1220 m absolute MSL** |
+| `xcontest-conformant.*` | tools.xcontest.org | `goal.finishAltitude` / `g.fa`, as the spec defines | **300 m AGL** above the last turnpoint |
+| `task1`-`task8`, `seeyou-*` | SeeYou Navigator (confirmed: created in the app by the person who collected them) | root `"o": {"v": 2, "fa": 1220}`, not a spec field | **1220 m absolute MSL** |
 
 The datums are the crux, and both are now confirmed rather than inferred.
 
-SeeYou Navigator labels the setting **"Finish altitude — Minimum altitude at
+SeeYou Navigator labels the setting **"Finish altitude: Minimum altitude at
 finish point (MSL)"** and shows `1220 m` for the task whose QR carries
 `"fa": 1220`. MSL, so absolute. In the conformant task, `finishAltitude` is 300
-against a goal waypoint at 428 m — *below* the waypoint's own altitude, so it
+against a goal waypoint at 428 m (*below* the waypoint's own altitude), so it
 can only be a height above it, exactly as the spec says (goal at 728 m MSL).
 
 Same feature, incompatible conventions, which is why `o.fa` is preserved but
 never mapped onto `goal.finish_altitude`.
 
 **`fa` is only present when the altitude is set explicitly.** With the field on
-Auto the app writes `"o": {"v": 2}` and no `fa` — see `seeyou-finish-auto`,
-where the UI reads `Auto (423 m MSL)`.
+Auto the app writes `"o": {"v": 2}` and no `fa` (see `seeyou-finish-auto`,
+where the UI reads `Auto (423 m MSL)`).
 
 The SeeYou tasks are kept as the scanned QR photo (`*.jpg`) and its decoded
 `XCTSK:` payload (`*.txt`). Tests should prefer the `.txt`, since reading the
@@ -39,14 +39,14 @@ byte-identical to it.
 
 Besides the elevated goal it covers two more shapes worth having: the last
 turnpoint is marked ESS (the spec's "ESS is identical to goal" case), and the
-SSS shares its center with the goal at a 61.6 km versus 400 m radius — a
+SSS shares its center with the goal at a 61.6 km versus 400 m radius: a
 concentric pair of *different* radii, whose mandatory out-and-back leg makes the
 optimized distance exceed the through-centers distance. That guards the
 duplicate-collapse fix from over-reaching.
 
 ## The non-spec `"o"` object
 
-Every `task1`–`task8` carries an `"o"` object at two levels, byte-identical
+Every `task1`-`task8` carries an `"o"` object at two levels, byte-identical
 across the set:
 
 ```text
@@ -55,7 +55,7 @@ per-turnpoint "o": {"a1": 180}               on all 61 turnpoints
 ```
 
 `fa` is the elevated goal altitude. The goal waypoint `A01` sits at **1020 m**
-in every task and `fa` is **1220** — a constant 200 m above it.
+in every task and `fa` is **1220**, a constant 200 m above it.
 
 This departs from the spec three ways:
 
@@ -70,7 +70,7 @@ This departs from the spec three ways:
 
 `a1` is undocumented and constant at 180 across every turnpoint. Every
 turnpoint in the app shows a cylinder icon, so a half-angle of 180° (a full
-circle) is a plausible reading — but no sample varies it, so that stays a
+circle) is a plausible reading, but no sample varies it, so that stays a
 guess.
 
 ## What they pin
@@ -80,7 +80,7 @@ guess.
   that, parsing these silently discarded the elevated goal.
 - **`o.fa` is deliberately *not* mapped onto `goal.finish_altitude`.** The datum
   differs, so copying 1220 into a field the spec defines as AGL-above-goal would
-  turn a lost value into a wrong one — off by the 1020 m the waypoint already
+  turn a lost value into a wrong one, off by the 1020 m the waypoint already
   sits at. A test asserts `finish_altitude is None` to keep a future change from
   quietly making that mistake.
 - **The spec's own encoding still works**, via `xcontest-conformant.*`: the same
@@ -90,7 +90,7 @@ guess.
 ## Provenance
 
 The SeeYou files were **created in SeeYou Navigator** (Naviter) by the person
-who collected them — confirmed, not inferred from the payload. `task1`–`task8`
+who collected them (confirmed, not inferred from the payload). `task1`-`task8`
 are scanned QR photos; `seeyou-finish-1220` and `seeyou-finish-auto` are
 screenshots of the app's own QR share sheet, captured together with the task
 screens whose on-screen values are transcribed in `seeyou-reference.json`. It is
@@ -105,7 +105,7 @@ are omitted rather than emitted as nulls, and every turnpoint sets `d` equal to
 ### Reference distances
 
 `seeyou-reference.json` records what the app displayed for the two `seeyou-*`
-tasks — the only fixtures here with independent distance figures.
+tasks, the only fixtures here with independent distance figures.
 
 Through-centers matches exactly (146.1 km and 58.3 km). The optimized route
 matches on **every leg but the first**:
@@ -118,14 +118,14 @@ seeyou-finish-auto   ours 3.33 61.20                                = 64.53 km
 ```
 
 The whole difference is the opening leg: **SeeYou measures it from the takeoff
-cylinder boundary, we measure from the takeoff center** — the convention
+cylinder boundary, we measure from the takeoff center**, the convention
 ADR 0002 adopted to match XCTrack, which the 22-task corpus in `../xctsk/`
 validates. On `seeyou-finish-auto` the gap is exactly the 400 m takeoff radius.
 
 Legs beyond the first agreeing to within the app's 0.1 km display precision is
 independent validation of the optimizer against a second implementation.
 
-The remaining `task1`–`task8` have no reference distances, so they pin
+The remaining `task1`-`task8` have no reference distances, so they pin
 self-consistency only.
 
 ## Known, accepted round-trip differences

@@ -10,7 +10,7 @@ What this replaces is a hand-written ``to_dict`` sitting beside a hand-written
 spec field meant twelve edits across four files and the type checker enforced
 none of them; the drift that followed was not hypothetical. The QR task's two
 shapes shared a single key allow-list while each read half of it, and four of
-the eleven shapes had no allow-list at all — both silent losses of data.
+the eleven shapes had no allow-list at all: both silent losses of data.
 
 Three properties follow from **a field owning its keys**, rather than a class
 owning a list of keys beside the code that reads them:
@@ -22,7 +22,7 @@ owning a list of keys beside the code that reads them:
   tools.xcontest.org byte for byte; the table is written in that order, and
   that order is what comes out.
 
-A row is an attribute, a key, a codec and an :class:`Optionality` — that is
+A row is an attribute, a key, a codec and an :class:`Optionality`: that is
 :class:`Value`, and **nesting is a codec, not a kind of row**. A ``Shape`` is
 already one (``write`` is ``to_wire``, ``read`` is ``from_wire``), so a nested
 object is ``Value(..., shape_codec(CHILD))`` and a nested list is
@@ -30,7 +30,7 @@ object is ``Value(..., shape_codec(CHILD))`` and a nested list is
 
 Genuinely irregular fields are still one row each. ``z`` packs four numbers
 into one key, the QR task flattens its takeoff into root ``to``/``tc``, and
-``T`` names a shape rather than carrying data — each is a :class:`Field`
+``T`` names a shape rather than carrying data; each is a :class:`Field`
 subclass declared beside the shape that needs it, so the irregularity stays
 where it belongs instead of becoming a branch inside a method every other
 field also goes through.
@@ -83,14 +83,14 @@ class Optionality:
     emitted one, or a key read into an attribute nothing ever wrote back.
 
     Attributes:
-        absent: Over the raw wire value — True means the shape's default
+        absent: Over the raw wire value: True means the shape's default
             applies rather than this value.
-        omit: Over the model value — True means write no key at all.
+        omit: Over the model value: True means write no key at all.
         required: If True the key must be present; its absence is a
             ``KeyError`` naming it, not a default.
         carry_unreadable: If True, a *present, non-null* value this field
             declines to read is carried into ``unknown`` instead of being
-            dropped — see :meth:`Field.unread`.
+            dropped (see :meth:`Field.unread`).
     """
 
     absent: Callable[[Any], bool]
@@ -105,7 +105,7 @@ REQUIRED = Optionality(lambda raw: False, lambda value: False, required=True)
 #: Missing or null on the way in, no key on the way out.
 OPTIONAL = Optionality(lambda raw: raw is None, lambda value: value is None)
 
-#: As :data:`OPTIONAL`, but an empty value counts as absent too — an empty
+#: As :data:`OPTIONAL`, but an empty value counts as absent too: an empty
 #: description or an empty list of time gates says nothing a missing key does
 #: not. Note this is what makes ``""`` and absent the same thing on read.
 OPTIONAL_EMPTY = Optionality(lambda raw: not raw, lambda value: not value)
@@ -118,7 +118,7 @@ DEFAULTED = Optionality(lambda raw: raw is None, lambda value: False)
 class Field(ABC):
     """One row of a shape's table.
 
-    A row owns a slice of the object and the wire keys that slice occupies —
+    A row owns a slice of the object and the wire keys that slice occupies:
     keys, plural, because ``z`` is four attributes in one key and the QR
     takeoff is one attribute across two. That is what lets the table stay total
     while the irregular cases stay one row each, and what lets
@@ -178,8 +178,8 @@ class Value(Field):
         attr: The dataclass attribute.
         key: The wire key.
         codec: How the value is spelled there. Required, with no pass-through
-            default: a scalar row names its kind — :data:`TEXT`,
-            :data:`NUMBER` and the rest — so no value reaches the model
+            default: a scalar row names its kind (:data:`TEXT`,
+            :data:`NUMBER` and the rest), so no value reaches the model
             unchecked.
         optionality: When it may be missing, on each side.
     """
@@ -215,8 +215,8 @@ class Value(Field):
     def unread(self, data: Mapping[str, Any]) -> tuple[str, ...]:
         """This key, when it holds a value present but unreadable.
 
-        Null is not unreadable — for an optional section it is exactly how the
-        format says "not there" — so only a present, non-null value the
+        Null is not unreadable (for an optional section it is exactly how the
+        format says "not there"), so only a present, non-null value the
         optionality calls absent is carried.
         """
         if not self.optionality.carry_unreadable or self.key not in data:
@@ -272,7 +272,7 @@ class Shape(Generic[T]):
         ext_key: ``extensions`` or ``x`` for the two shapes the spec gives an
             extensions list, None for the rest.
         ignored_keys: Keys read and deliberately discarded rather than carried
-            — a key on the allow-list with no row and no attribute. There is
+            (a key on the allow-list with no row and no attribute). There is
             one, the goal's ``lineLength``, and naming it here is what keeps
             the drop a decision rather than an omission.
         carries_unknown: Whether the class has an ``unknown`` field. False only
@@ -290,7 +290,7 @@ class Shape(Generic[T]):
         """Every key this shape understands, derived from its table.
 
         This is the passthrough allow-list, so it cannot fall out of step with
-        what the shape actually reads — the drift that let a whole format's
+        what the shape actually reads, the drift that let a whole format's
         keys be swallowed by the shape beside it.
         """
         declared = {key for field in self.fields for key in field.keys}
@@ -309,7 +309,7 @@ class Shape(Generic[T]):
 
         Raises:
             MalformedPayloadError: If ``data`` is not an object, a required
-                key is missing, or a value cannot be read — whichever it is,
+                key is missing, or a value cannot be read, whichever it is,
                 naming the path to it.
         """
         data = require_object(data)
@@ -357,14 +357,14 @@ class Shape(Generic[T]):
 def shape_codec(shape: "Shape[Any]") -> Codec:
     """Return a nested shape as the codec for one value.
 
-    A ``Shape`` already *is* a codec — :meth:`Shape.write` is ``to_wire`` and
-    :meth:`Shape.read` is ``from_wire`` — so a nested object is a :class:`Value`
+    A ``Shape`` already *is* a codec (:meth:`Shape.write` is ``to_wire`` and
+    :meth:`Shape.read` is ``from_wire``), so a nested object is a :class:`Value`
     with this codec, and a nested list is one with ``list_codec(shape_codec(…))``.
 
     That is what this replaces. ``Nested`` and ``NestedList`` were two more
     :class:`Field` subclasses whose ``read`` was the same eight lines as
     :class:`Value`'s, differing only in how the raw value was converted, and
-    whose ``write`` differed the same way — so the same required/absent/omit
+    whose ``write`` differed the same way, so the same required/absent/omit
     dance was written three times and a fix to one could miss the others.
     Verified byte-identical over the reference corpus before the two classes
     were deleted.

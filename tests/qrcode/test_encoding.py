@@ -13,8 +13,8 @@ from pyxctsk.qrcode.encoding import decode_nums, encode_num
 class TestThePolylineDecoderOwnsItsValidity:
     """``decode_nums`` reads only what ``encode_num`` can write.
 
-    The encoder writes a continuation chunk as ``_`` to ``~`` (95–126) and a
-    final one as ``?`` to ``^`` (63–94), and always ends on a final chunk. The
+    The encoder writes a continuation chunk as ``_`` to ``~`` (95-126) and a
+    final one as ``?`` to ``^`` (63-94), and always ends on a final chunk. The
     decoder used to read any character as a chunk and drop an unterminated
     tail, which made junk into numbers and a truncated string into a shorter
     one.

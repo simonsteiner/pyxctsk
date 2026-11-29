@@ -1,7 +1,7 @@
 """Where the test data lives.
 
-Test modules sit at varying depths under ``tests/`` — ``tests/model/``,
-``tests/qrcode/``, ``tests/conformance/`` — so none of them should be counting
+Test modules sit at varying depths under ``tests/`` (``tests/model/``,
+``tests/qrcode/``, ``tests/conformance/``), so none of them should be counting
 directory levels back to the fixtures. They import these constants instead.
 """
 

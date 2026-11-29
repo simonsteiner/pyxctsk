@@ -2,7 +2,7 @@
 
 The XCTrack Competition Interfaces spec constrains how the special turnpoint
 types may be arranged. Those rules live here rather than on ``Task`` so that
-adding one means editing a rule, not a method on the domain model — and so the
+adding one means editing a rule, not a method on the domain model, and so the
 model does not have to carry the vocabulary of its own diagnostics.
 
 This module imports only :mod:`~pyxctsk.model.enums`, never ``task`` itself, so there is
@@ -13,7 +13,7 @@ so a malformed file can still be read, inspected and converted; pass
 ``strict=True`` to :func:`pyxctsk.parse_task` to turn violations into a
 :class:`~pyxctsk.exceptions.TaskValidationError`.
 
-The rules read a :class:`TaskStructure` and nothing else — the turnpoint roles
+The rules read a :class:`TaskStructure` and nothing else: the turnpoint roles
 and radii, the extensions at both levels, the declared version and the version
 the format defines, whether this is a waypoints task, and the elevated goal's
 height. That is what lets a QR payload be checked *as it arrived*: converting
@@ -61,12 +61,12 @@ class ValidationRule(str, Enum):
             once."
         SSS_AFTER_ESS (str): "SSS turnpoint must appear before ESS."
         NEGATIVE_RADIUS (str): A cylinder cannot have a negative radius. Zero
-            is legitimate — every XC/Waypoints turnpoint has it, and it means
+            is legitimate: every XC/Waypoints turnpoint has it, and it means
             the point itself.
         UNKNOWN_VERSION (str): The task declares a version this format does not
             define.
         EXTENSION_WITHOUT_ROOT (str): "Turnpoint extensions must be in the same
-            order as the root ones" — so a turnpoint carrying more of them than
+            order as the root ones", so a turnpoint carrying more of them than
             the root list has entries has some that correspond to nothing.
         EXTENSION_REPEATS_ID (str): A turnpoint extension repeats the ``id``
             key, which the spec says belongs to the root entry alone.
@@ -114,7 +114,7 @@ class ValidationIssue:
 class TaskStructure:
     """What the spec's structural rules read, in either format.
 
-    The rules do not need a task — they need the handful of facts below, and
+    The rules do not need a task; they need the handful of facts below, and
     both formats can present them without being turned into the other. That is
     what makes a QR payload checkable *as it arrived*: converting it first
     invents a version, a task type and a goal it never carried, so a report on
@@ -128,13 +128,13 @@ class TaskStructure:
         root_extensions: The task's own extensions list, whose order the
             turnpoint ones must follow.
         version: The version the payload declares.
-        expected_version: The version this format defines — 1 for the full
-            JSON format, 2 for the QR one. Carried rather than assumed, so the
+        expected_version: The version this format defines (1 for the full
+            JSON format, 2 for the QR one). Carried rather than assumed, so the
             rule is stated once for both.
         is_waypoints_task: Whether this is an XC/Waypoints task, which has no
             speed section to constrain.
         finish_altitude: The elevated goal's height above the goal waypoint in
-            metres, or None for a ground-level goal. Both formats carry it —
+            metres, or None for a ground-level goal. Both formats carry it:
             ``goal.finishAltitude`` in the full one, ``g.fa`` in the QR one.
     """
 
@@ -160,7 +160,7 @@ def validate_structure(structure: TaskStructure) -> list[ValidationIssue]:
       the ``id`` "not repeated";
     - an elevated goal sits at most 1000 m above the goal waypoint, and
       "implicitly also serves as the End of Speed Section" (FAI S7F 2026
-      §6.2.3.2 — the only rule here that comes from the scoring code rather
+      §6.2.3.2, the only rule here that comes from the scoring code rather
       than the interface spec, because it is the only one the interface spec
       leaves unconstrained).
 
@@ -258,7 +258,7 @@ def _extension_issues(structure: TaskStructure) -> list[ValidationIssue]:
 
     Only the checkable half of the ordering rule. Turnpoint extensions carry
     no ``id``, so nothing identifies which root entry one belongs to except
-    its position — which is exactly why the spec fixes the order, and why a
+    its position, which is exactly why the spec fixes the order, and why a
     turnpoint with more of them than the root list has entries is broken.
     """
     issues = []
@@ -288,7 +288,7 @@ def _elevated_goal_issues(structure: TaskStructure) -> list[ValidationIssue]:
     """Return issues about an elevated goal (FAI S7F 2026 §6.2.3.2).
 
     Two rules, both about a field the XCTrack interface spec defines but puts
-    no bounds on — the bounds are the scoring code's:
+    no bounds on; the bounds are the scoring code's:
 
     - the elevation is a height above the goal waypoint between 0 and
       :data:`MAX_FINISH_ALTITUDE_M`;

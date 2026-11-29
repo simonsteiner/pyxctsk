@@ -1,4 +1,4 @@
-"""The "distance through centres" convention — the number S7F does not define.
+"""The "distance through centres" convention, the number S7F does not define.
 
 These pin the reading pyxctsk proposes, and that the alternatives it keeps for
 diagnosis really are different answers. See `docs/s7f-distance-reference.md`.
@@ -39,7 +39,7 @@ class TestTheProposedReading:
         )
 
     def test_it_honours_the_declared_earth_model(self):
-        """ADR 0003 — and on the FAI sphere this is not an S7F number at all."""
+        """ADR 0003: on the FAI sphere this is not an S7F number at all."""
         built = race_to_goal_cylinder_task()
         wgs84 = center_distance(built)
         built.earth_model = EarthModel.FAI_SPHERE
@@ -165,7 +165,7 @@ class TestAgainstThePublishedValues:
 
     @pytest.mark.parametrize("reference", tasks_with_reference_distance(), ids=str)
     def test_the_proposed_reading_matches_within_the_display_rounding(self, reference):
-        """Agreement by convention, not by specification — but agreement."""
+        """Agreement by convention, not by specification, but agreement."""
         published = reference.metadata.get("distance_through_centers_km")
         if published is None:
             pytest.skip("no published centre distance for this task")
@@ -200,7 +200,7 @@ class TestTheBoundaryReadingEndsWhereTheRouteEnds:
         """A LINE goal is a zero-radius point, so the route ends at its centre.
 
         Subtracting the turnpoint's radius put this reading 100 m short of its
-        own definition on every LINE-goal task in the corpus — the reading
+        own definition on every LINE-goal task in the corpus: the reading
         claims to end where the optimized distance ends, and the optimized
         distance ends at the goal centre.
         """
