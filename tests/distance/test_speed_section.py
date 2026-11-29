@@ -1,4 +1,4 @@
-"""The speed section's distance — FAI Sporting Code S7F 2026 §7.2.
+"""The speed section's distance (FAI Sporting Code S7F 2026 §7.2).
 
 §7.2 defines two task distances. `test_report_pipeline.py` covers the first;
 this covers the second, including the property that made it a module of its
@@ -75,7 +75,7 @@ class TestWhenThereIsNoSpeedSection:
         """The *task type* decides, not the turnpoint annotations.
 
         An XC/Waypoints task is a plain route, and ``model/validation.py``
-        exempts it from the SSS/ESS rules on that ground — so it never gets
+        exempts it from the SSS/ESS rules on that ground, so it never gets
         those annotations checked. Measuring a speed section off them anyway
         would let unchecked roles override the type: this task would report
         68.7 km.
@@ -134,12 +134,12 @@ class TestTheThreeNumbers:
         assert 0 < section.distance_m < section.to_ess_m
 
     def test_the_route_stops_at_the_ess(self):
-        """`taskToESS` ends there — the goal is not on it."""
+        """`taskToESS` ends there; the goal is not on it."""
         built = _race_task()
         section = SpeedSection.from_task(built)
 
         assert section is not None
-        assert len(section.route.points) == 4  # A, B, C, D — not G
+        assert len(section.route.points) == 4  # A, B, C, D (not G)
 
 
 class TestNotAPrefixOfTheTaskRoute:

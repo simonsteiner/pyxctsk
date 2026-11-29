@@ -19,7 +19,7 @@ class TestCLIDistances:
     """The command wiring: it renders `DistanceReport` and writes it out.
 
     What the report *says* is asserted on the value, in
-    `tests/distance/test_report.py`. These cover only what the command adds —
+    `tests/distance/test_report.py`. These cover only what the command adds:
     the two output formats, stdin, and the exit code for a task with no
     distance to report.
     """

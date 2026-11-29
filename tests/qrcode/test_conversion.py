@@ -108,7 +108,7 @@ def test_both_formats_hold_the_same_enums():
 class TestValidatingWhatArrived:
     """A QR payload can be checked without being converted first.
 
-    Validation used to require a ``Task``, so QR input had to be converted —
+    Validation used to require a ``Task``, so QR input had to be converted,
     which invents a ``version``, a ``CLASSIC`` task type and a CYLINDER goal
     the payload never carried. "Check what actually arrived" was not
     expressible for the format most tasks are shared in.
@@ -211,7 +211,7 @@ class TestValidatingWhatArrived:
         }
 
     def test_the_qr_format_expects_its_own_version(self):
-        """Version 2 here, version 1 in the full format — one rule, two facts."""
+        """Version 2 here, version 1 in the full format: one rule, two facts."""
         payload = self._payload(1, 2, 3)
 
         assert payload.version == 2
@@ -241,7 +241,7 @@ class TestEveryFieldCrossesTheSeam:
     """The last hand-written field mirror, and the guard it never had.
 
     `model/shape.py` exists to abolish "a hand-written to_dict sitting beside a
-    hand-written from_dict, with nothing making the two agree", and it did — at
+    hand-written from_dict, with nothing making the two agree", and it did, at
     the model↔wire seam, where `conformance/test_field_tables.py` pairs each
     table against its dataclass. The model↔*model* seam is still exactly that situation:
     `task_to_qr_code_task` and `qr_code_task_to_task` are two hand-written
@@ -249,7 +249,7 @@ class TestEveryFieldCrossesTheSeam:
 
     So adding one spec field is six edits in four files, and only the first
     four are checked. Miss either constructor and mypy is silent, the corpus is
-    silent — no reference task carries a field the spec has just gained — and
+    silent (no reference task carries a field the spec has just gained), and
     the value vanishes on every QR round trip.
 
     These two tests close it from both ends: `NOT_CROSSING` says which fields
@@ -275,7 +275,7 @@ class TestEveryFieldCrossesTheSeam:
     }
 
     #: Fields holding a shape that has its own entry. Compared there, so a
-    #: child's exemption is not silently re-applied to the whole parent — a
+    #: child's exemption is not silently re-applied to the whole parent: a
     #: `Takeoff` compared inside a `Task` would drag `Takeoff.unknown` with it.
     NESTED = {
         ("Task", "turnpoints"),
@@ -369,7 +369,7 @@ class TestEveryFieldCrossesTheSeam:
                 if (name, f.name) in self.NOT_CROSSING | self.NESTED:
                     continue
                 assert getattr(after, f.name) == getattr(before, f.name), (
-                    f"{name}.{f.name} was lost crossing to the QR format and back — "
+                    f"{name}.{f.name} was lost crossing to the QR format and back: "
                     f"add it to qrcode/conversion.py, or to NOT_CROSSING with a reason"
                 )
 

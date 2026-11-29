@@ -1,7 +1,7 @@
 """What both writers share: the `TaskDrawing` value.
 
-Covers what the drawing answers once — which turnpoints to draw, whether there
-is a goal line, where the optimized route runs — and the property that made it
+Covers what the drawing answers once (which turnpoints to draw, whether there
+is a goal line, where the optimized route runs) and the property that made it
 worth introducing: rendering one task in both formats optimizes the route once
 and cannot produce two different pictures of the same task.
 
@@ -67,8 +67,8 @@ class TestTaskDrawing:
         """Dropping the last turnpoint and having a line are one decision.
 
         A LINE goal needs an approach direction. With every point of the
-        optimized route sitting on the goal there is none, so there is no line
-        — and the goal turnpoint must stay drawn.
+        optimized route sitting on the goal there is none, so there is no line,
+        and the goal turnpoint must stay drawn.
         """
         task = three_turnpoint_task(GoalType.LINE)
         for turnpoint in task.turnpoints:
@@ -91,7 +91,7 @@ class TestTaskDrawing:
 
         Under S7F 2025+ the line is oriented against the optimized route
         point, and the route touches the previous cylinder's *boundary*. The
-        pilot really does arrive from there, so there is a direction to face —
+        pilot really does arrive from there, so there is a direction to face,
         where the 2024 rule, comparing centres, saw none.
         """
         drawing = TaskDrawing.from_task(
@@ -166,7 +166,7 @@ class TestTheCylinderOutline:
         """A takeoff the route never touches still has an outline to draw.
 
         Its radius cannot change the distance (ADR 0002), so nothing refuses it
-        before the drawing — where 10^300 m used to come out as a KML ring of
+        before the drawing, where 10^300 m used to come out as a KML ring of
         points thousands of kilometres from the centre. GeoJSON draws no ring:
         it carries the centre and the radius the task declares, which are true.
         """
@@ -187,7 +187,7 @@ class TestTheCylinderOutline:
     def test_a_line_goal_past_the_far_side_is_drawn_in_neither_format(self, model):
         """Both formats draw a LINE goal's ends and control zone, so both refuse.
 
-        The distance still stands — a LINE goal is a point to the optimizer —
+        The distance still stands (a LINE goal is a point to the optimizer),
         but GeoJSON, unlike for a cylinder, carries the line's geometry, and
         10^300 m of it used to come out as two ends nowhere near the goal.
         """
@@ -219,8 +219,8 @@ class TestOneDrawingTwoFormats:
         Each writer used to derive its own route, so producing both formats for
         one task optimized it twice. Counting optimizer calls is no longer the
         way to say so: the drawing holds a ``MeasuredTask``, so the claim is
-        that both renderings read that one value — an assertion about identity,
-        which a call count could only approximate.
+        that both renderings read that one value (an assertion about identity,
+        which a call count could only approximate).
         """
         calls = []
         real = common.MeasuredTask.from_task

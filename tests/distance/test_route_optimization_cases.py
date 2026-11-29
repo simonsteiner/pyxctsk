@@ -29,7 +29,7 @@ from tests.corpus import reference_task, tasks_with_reference_distance
 WGS84 = Geod(ellps="WGS84")
 
 #: Convergence is a property of the algorithm, not of any one task, so it is
-#: checked on a sample rather than all 22 — each case runs the optimizer twice,
+#: checked on a sample rather than all 22: each case runs the optimizer twice,
 #: the second time to 500 sweeps. The sample is named in the test ids.
 CONVERGENCE_SAMPLE = tasks_with_reference_distance()[:5]
 
@@ -51,7 +51,7 @@ class TestCrossingCase:
         lon_e, lat_e, _ = WGS84.fwd(center[1], center[0], 90.0, 5_000.0)
 
         tp = TaskTurnpoint(center[0], center[1], 5_000.0)
-        # The task's own plane, which is the projection the optimizer builds —
+        # The task's own plane, which is the projection the optimizer builds:
         # these used to take a default plane centred on this turnpoint alone,
         # a projection no shipped code path ever constructs.
         plane = LocalPlane.around([tp.center, (lat_p, lon_p), (lat_n, lon_n)])
@@ -122,7 +122,7 @@ class TestGoalLine:
 
         # The goal line is centred on the goal and perpendicular to the
         # incoming optimized leg, so its center is the optimal crossing: the
-        # finish point must be the goal center — which lies on the line for
+        # finish point must be the goal center, which lies on the line for
         # any orientation, and trivially satisfies perpendicularity.
         goal_center = turnpoints[-1].center
         assert route[-1][0] == pytest.approx(goal_center[0], abs=1e-9)

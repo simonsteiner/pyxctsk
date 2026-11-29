@@ -49,7 +49,7 @@ class TestCLIConvert:
         assert result.exit_code == 0
         assert "<?xml version=" in result.output
         assert "<kml xmlns=" in result.output
-        # It used to be asserted at ",0.0" — the degenerate one-point course line.
+        # It used to be asserted at ",0.0" (the degenerate one-point course line).
         assert "8.0,46.5,5000" in result.output
 
     def test_qrcode_json_output_is_a_scannable_string(self):
@@ -73,7 +73,7 @@ class TestCLIConvert:
         """The written image is a QR code, not merely a non-empty file.
 
         This asserted ``st_size > 0``, which a truncated or blank PNG also
-        satisfies — and the suite could already decode one.
+        satisfies, and the suite could already decode one.
         """
         source = tmp_path / "task.xctsk"
         source.write_text(TAKEOFF_ONLY_TASK.to_json())
@@ -152,7 +152,7 @@ class TestStrictValidation:
     """`--strict`, which the CLI's own docstring used to promise.
 
     `main`'s help advertised "strict error handling", and `convert` called
-    `parse_task` with no `strict` and offered no flag to set it — so the one
+    `parse_task` with no `strict` and offered no flag to set it, so the one
     interface real users touch could never validate a task.
     """
 
@@ -211,7 +211,7 @@ class TestWritingOutput:
 
     Reading and writing were spelled out six times across the two commands, so
     encoding, trailing newline, text-vs-bytes and stdout-vs-file were each
-    decided independently — and two of them had been decided inconsistently.
+    decided independently, and two of them had been decided inconsistently.
     """
 
     #: A task whose waypoint names are outside ASCII. No corpus task has any,
@@ -254,8 +254,8 @@ class TestWritingOutput:
         r"""Four JSON writers chose their own options, and two escaped ``â``.
 
         ``json`` and ``qrcode-json`` wrote ``Château``; ``geojson`` and the
-        ``distances`` report wrote its ``â`` as ``\u00e2`` — the same JSON value,
-        two spellings, depending on which call site produced it. KML, which is not
+        ``distances`` report wrote its ``â`` as ``\u00e2`` (the same JSON value,
+        two spellings, depending on which call site produced it). KML, which is not
         JSON, is here because it is the other text output a name reaches.
         """
         built = parse_task(reference_task("task_bevo").xctsk_path.read_bytes())
@@ -296,7 +296,7 @@ class TestWritingOutput:
         ],
     )
     def test_every_text_file_ends_with_a_newline(self, command, options, tmp_path):
-        """`convert` wrote none and `distances` wrote one — nobody chose that."""
+        """`convert` wrote none and `distances` wrote one; nobody chose that."""
         out = tmp_path / "out"
         cmd = convert if command == "convert" else distances
 
@@ -345,7 +345,7 @@ class TestOneAnswerToWhatVersionThisIs:
 
     `__init__` called `importlib.metadata.version` directly and raised on a
     source checkout; `distance/report.py` caught that and returned "unknown".
-    `pyxctsk --version` was served by the second — a general "what version am
+    `pyxctsk --version` was served by the second: a general "what version am
     I" utility parked in the S7F report module, reached from the CLI by a
     private-path import, and the only reason `cli.py` imported `distance` at
     all.

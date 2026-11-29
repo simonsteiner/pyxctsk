@@ -1,6 +1,6 @@
 # pyxctsk: thirteen hand-written files block their next commit once the token budget is enforced
 
-`2026-10-20` · at `6f728ab` (`docs/arch-review-token-budget`) · scope: every tracked file over the 5,000-token budget of the shared [`check-file-tokens.py`](https://github.com/simonsteiner/skills/blob/filetokens.v1.0.0/.lefthook/pre-commit/check-file-tokens.py), then the `lefthook.yml` job that enforces it · glossary: `GLOSSARY.md` · ADRs read: 0001–0004 (none bears on a split)
+`2026-10-20` · at `6f728ab` (`docs/arch-review-token-budget`) · scope: every tracked file over the 5,000-token budget of the shared [`check-file-tokens.py`](https://github.com/simonsteiner/skills/blob/filetokens.v1.0.0/.lefthook/pre-commit/check-file-tokens.py), then the `lefthook.yml` job that enforces it · glossary: `GLOSSARY.md` · ADRs read: 0001-0004 (none bears on a split)
 
 **Jump to:** [Status](#status) · [Where it hurts](#where-it-hurts) · [Since the last review](#since-the-last-review) · [Smaller findings](#smaller-findings) · [Recommendation](#recommendation) · cards: [C1](C1-changelog-keeps-the-open-release.md) · [C2](C2-split-the-model-tables.md) · [C3](C3-split-the-front-door-tests.md) · [C4](C4-qrcode-tests-mirror-qrcode.md) · [C5](C5-split-the-export-tests.md) · [C6](C6-split-the-distance-tests.md) · [C7](C7-split-the-scripts.md)
 
@@ -35,12 +35,12 @@ The backlog, in rank order. After the scan only three parts of the report change
 | [C4](C4-qrcode-tests-mirror-qrcode.md) | `tests/qrcode/` mirrors `qrcode/` | 🟢 Strong | maintainability | merged | `refactor/split-qrcode-tests` | [#47](https://github.com/simonsteiner/pyxctsk/pull/47) | | |
 | [C5](C5-split-the-export-tests.md) | Split the export tests; the writers' agreement gets its own file | 🟢 Strong | maintainability | merged | `refactor/split-export-tests` | [#48](https://github.com/simonsteiner/pyxctsk/pull/48) | | |
 | [C6](C6-split-the-distance-tests.md) | Split the XCTrack accuracy tests | 🟢 Strong | maintainability | merged | `refactor/split-distance-tests` | [#49](https://github.com/simonsteiner/pyxctsk/pull/49) | | |
-| [S1](#s1--two-identical-_race_task-builders) | Two identical `_race_task` builders | — | maintainability | merged | rides with C6 | [#49](https://github.com/simonsteiner/pyxctsk/pull/49) | | in C6's PR |
-| [S3](#s3--nothing-enforces-the-budget) | Nothing enforces the budget | — | maintainability | merged | `chore/shared-file-tokens` | [#43](https://github.com/simonsteiner/pyxctsk/pull/43) | | landed first; see Departures |
+| [S1](#s1--two-identical-_race_task-builders) | Two identical `_race_task` builders | - | maintainability | merged | rides with C6 | [#49](https://github.com/simonsteiner/pyxctsk/pull/49) | | in C6's PR |
+| [S3](#s3--nothing-enforces-the-budget) | Nothing enforces the budget | - | maintainability | merged | `chore/shared-file-tokens` | [#43](https://github.com/simonsteiner/pyxctsk/pull/43) | | landed first; see Departures |
 | [C7](C7-split-the-scripts.md) | Split the three oversized `scripts/` utilities | 🟡 Worth exploring | maintainability | merged | `refactor/split-scripts` | [#51](https://github.com/simonsteiner/pyxctsk/pull/51) | | no commit in 3 months |
-| [S2](#s2--a-process-branch-that-never-runs) | A `process` branch that never runs | — | maintainability | merged | rides with C7 | [#51](https://github.com/simonsteiner/pyxctsk/pull/51) | | in C7's PR |
-| [S4](#s4--the-existing-hook-jobs-break-three-setup-rules) | The existing hook jobs break three setup rules | — | maintainability | todo | | | | carried to 2026-11-23 S6 |
-| S5 | The compare view's error page raises instead of rendering | — | maintainability | todo | | | | found during C7; see Departures; carried to 2026-11-23 S7 |
+| [S2](#s2--a-process-branch-that-never-runs) | A `process` branch that never runs | - | maintainability | merged | rides with C7 | [#51](https://github.com/simonsteiner/pyxctsk/pull/51) | | in C7's PR |
+| [S4](#s4--the-existing-hook-jobs-break-three-setup-rules) | The existing hook jobs break three setup rules | - | maintainability | todo | | | | carried to 2026-11-23 S6 |
+| S5 | The compare view's error page raises instead of rendering | - | maintainability | todo | | | | found during C7; see Departures; carried to 2026-11-23 S7 |
 
 Strength: 🟢 Strong · 🟡 Worth exploring · ⚪ Speculative · 🔴 live defect (a bug reproduced during the scan).
 Status: `todo` · `in-progress` · `pr-open` · `merged` · `blocked` · `dropped`. `blocked` and `dropped` always carry a reason in Notes.
@@ -78,7 +78,7 @@ After `.gitattributes` marks what nobody edits by hand (downloaded XContest page
 
 ## Since the last review
 
-- `2026-10-02 C1–C6, S1–S11`: merged in #29–#35, though that report's table still says `pr-open`. `S12` was dropped.
+- `2026-10-02 C1-C6, S1-S11`: merged in #29-#35, though that report's table still says `pr-open`. `S12` was dropped.
 - `2026-10-02 S13`: still open. `dump_json(float("nan"), layout="compact")` writes `NaN` at `6f728ab`.
 - `2026-10-02 S14`: still open. `load_json("[" * 100000 + "]" * 100000)` raises `RecursionError` at `6f728ab`.
 - `2026-10-02 S15`: still open, not rechecked.

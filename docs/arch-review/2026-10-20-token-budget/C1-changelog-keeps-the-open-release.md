@@ -2,7 +2,7 @@
 
 [← Report](README.md)
 
-🟢 **Strong** · `in-process` · builds on: —
+🟢 **Strong** · `in-process` · builds on: none
 
 `CHANGELOG.md:1-344` · `scripts/changelog_extract.py:27-105` · `scripts/prepare_release.sh:86-93` · `.github/workflows/publish.yml:46-49,133-134` · `docs/releasing.md`
 
@@ -29,7 +29,7 @@ flowchart LR
   style after fill:#fafaf9,stroke:#e2e8f0
 ```
 
-94 commits in 3 months touch `CHANGELOG.md` (23,948 tokens). `[Unreleased]` + v0.7.0 is ~3,700 tokens. v0.6.0 alone is ~17,400 (lines 62–208), so no single file can hold it.
+94 commits in 3 months touch `CHANGELOG.md` (23,948 tokens). `[Unreleased]` + v0.7.0 is ~3,700 tokens. v0.6.0 alone is ~17,400 (lines 62-208), so no single file can hold it.
 
 | Problem | Solution | Wins |
 |---|---|---|

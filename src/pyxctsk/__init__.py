@@ -4,7 +4,7 @@ This package implements XCTrack's task format for reading and writing .xctsk fil
 generating and parsing XCTSK: URLs, and encoding/decoding XCTSK: URLs as QR codes.
 
 This is the whole library's front door: every **answer** a caller needs is
-named here — parse a task, convert it, measure it, draw it — while the four
+named here (parse a task, convert it, measure it, draw it), while the four
 packages behind it hold the primitives those answers are built from. Reach into
 ``pyxctsk.model``, ``pyxctsk.qrcode``, ``pyxctsk.distance`` and
 ``pyxctsk.export`` for those: ``LocalPlane``, ``plane_circle`` and the
@@ -25,8 +25,8 @@ See http://xctrack.org/ and http://xctrack.org/Competition_Interfaces.html
 
 # The answer/primitive split above is the rule this file once broke, and the
 # reason it is stated: ``distance_through_centers`` was exported while
-# ``center_distance`` — which that function's own docstring tells you to call
-# instead — was not, and ``OptimizedRoute`` was exported alongside a function
+# ``center_distance`` (which that function's own docstring tells you to call
+# instead) was not, and ``OptimizedRoute`` was exported alongside a function
 # taking one but nothing that could construct one, which is why
 # ``docs/s7f-distance-reference.md`` had to reach past this module for four
 # names. ``tests/test_front_door.py`` now asserts every documented name is

@@ -118,7 +118,7 @@ class TestTheNumbersItProjects:
     def test_a_task_with_no_turnpoints_measures_to_nothing(self):
         """The measurement is empty; asking it for a *distance* is the error.
 
-        `MeasuredTask` stays total — it is the pair, not the verdict — while
+        `MeasuredTask` stays total (it is the pair, not the verdict), while
         `DistanceReport`, the published distance, refuses.
         """
         measured = MeasuredTask.from_task(
@@ -137,7 +137,7 @@ class TestTheNumbersItProjects:
         """The empty case does not depend on reading the goal's type.
 
         ``task_to_turnpoints`` computes the goal type before the comprehension,
-        from ``effective_goal`` — which for a task with no turnpoints is
+        from ``effective_goal``, which for a task with no turnpoints is
         whatever the file carried, including None. The guard is a conditional
         expression, so it is evaluated before the attribute access; a review of
         that line read the precedence the other way and predicted a crash here.
@@ -153,7 +153,7 @@ class TestTheMismatchIsGone:
     ``task_distances_from_route(task, route)`` and
     ``GoalLine.from_task(task, route=route)`` each took a task and a route as
     two arguments, with the pairing stated only in prose. Handing them a
-    mismatched pair returned a fully formed report 12.8 km out — no error, and
+    mismatched pair returned a fully formed report 12.8 km out: no error, and
     nothing a type checker could see.
     """
 
@@ -262,7 +262,7 @@ class TestARouteThePlaneCannotHoldIsRefused:
     its central meridian, nor map a planar point thousands of kilometres out
     back onto the earth. These used to leave as a bare ``AssertionError`` from
     the solver ("_INITIAL_PLACEMENTS is never empty"), as pyproj's
-    ``CRSError`` for a projection centred on ``lon_0=nan``, or — worst — as a
+    ``CRSError`` for a projection centred on ``lon_0=nan``, or (worst) as a
     report of ``NaN`` metres with exit 0.
     """
 
@@ -399,7 +399,7 @@ class TestACylinderPastTheFarSideOfTheEarthIsRefused:
         """From inside a goal cylinder the route runs straight out to its edge.
 
         The takeoff lies on the goal's meridian, so the edge is the radius less
-        the distance between the centres — exactly, on either earth.
+        the distance between the centres, exactly, on either earth.
         """
         inside = task(
             turnpoint("A", 46.0, 8.0, radius=400),
@@ -433,7 +433,7 @@ class TestANegativeRadiusIsNamed:
     """S9: ``"radius": -11`` was reported as a route that does not fit.
 
     ``MismatchedRouteError`` said route point 0 was 11.0 m outside turnpoint
-    0's cylinder — blaming the optimizer for the task. A cylinder cannot have a
+    0's cylinder, blaming the optimizer for the task. A cylinder cannot have a
     negative radius, which is the rule ``Task.validate()`` already states, so
     measuring refuses with that rule's issue rather than a second wording.
     """

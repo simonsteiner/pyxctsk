@@ -10,7 +10,7 @@ module exists rather than a method on :class:`~pyxctsk.distance.OptimizedRoute`.
 The optimizer treats the last circle it is handed as the finish, so a route
 ending at the ESS bends toward it instead of passing through on the way to
 goal. S7F says so explicitly by optimizing a second, separate ``taskToESS``
-route — and the same trap already cost this library a 5.09 km error when
+route, and the same trap already cost this library a 5.09 km error when
 cumulative distances were re-derived by optimizing truncated tasks.
 
 Both of §7.2's numbers are then projections of that one route, which is what
@@ -20,7 +20,7 @@ difference.
 
 S7F's own formulation ends ``taskToESS`` at the ESS *centre* and subtracts
 ``endOfSpeedSection.radius``; touching the boundary, as the optimizer does,
-is the same number by construction — the boundary point is placed at exactly
+is the same number by construction: the boundary point is placed at exactly
 ``radius`` along the geodesic from the centre toward the previous point. The
 task-distance formula has the same shape, and the two agree to 1.1 mm across
 the reference corpus.
@@ -41,7 +41,7 @@ def speed_section_indices(task: Task) -> tuple[int, int] | None:
     of that question agrees. It is not only about the SSS and ESS annotations:
     the **task type** decides first. An XC/Waypoints task is "a simple route
     from waypoints without cylinders", and ``model/validation.py`` exempts it
-    from the SSS/ESS rules on exactly that ground — so its annotations go
+    from the SSS/ESS rules on exactly that ground, so its annotations go
     unchecked, and a reader that obeyed them would let unvalidated data
     override the declared type.
 
@@ -56,8 +56,8 @@ def speed_section_indices(task: Task) -> tuple[int, int] | None:
     Returns:
         ``(start, end)`` turnpoint indices, or None when the task is an
         XC/Waypoints one, is missing either role, or has its ESS before its
-        SSS — the last being a task :meth:`~pyxctsk.Task.validate` already
-        reports as invalid (``SSS_AFTER_ESS``).
+        SSS (the last being a task :meth:`~pyxctsk.Task.validate` already
+        reports as invalid, ``SSS_AFTER_ESS``).
     """
     if task.task_type == TaskType.WAYPOINTS:
         return None
@@ -90,9 +90,9 @@ class SpeedSection:
     """A task's speed section and the route it is measured along (§7.2).
 
     Attributes:
-        route: The optimized route from launch to ESS — S7F's ``taskToESS``,
+        route: The optimized route from launch to ESS (S7F's ``taskToESS``,
             a *separate* optimization from the task's own route rather than a
-            prefix of it.
+            prefix of it).
         start_index: Where the SSS sits in :attr:`route`, so the pre-start
             portion can be split off.
     """
@@ -104,8 +104,8 @@ class SpeedSection:
     def from_measured_task(cls, measured: MeasuredTask) -> "SpeedSection | None":
         """Build the speed section for an already-measured task.
 
-        Reuses the measured task's cylinders — the LINE-goal rule is applied
-        once, there — but not its route: §7.2's ``taskToESS`` is a separate
+        Reuses the measured task's cylinders (the LINE-goal rule is applied
+        once, there) but not its route: §7.2's ``taskToESS`` is a separate
         optimization, which is the whole point of this module.
 
         Args:
@@ -126,8 +126,8 @@ class SpeedSection:
 
         Returns:
             A SpeedSection, or None if the task has no speed section to
-            measure — an XC/Waypoints task, one missing an SSS or an ESS, or
-            one whose ESS precedes its SSS. The last is a task
+            measure (an XC/Waypoints task, one missing an SSS or an ESS, or
+            one whose ESS precedes its SSS). The last is a task
             :meth:`~pyxctsk.Task.validate` already reports as invalid
             (``SSS_AFTER_ESS``); there is no honest number to return for it.
 
@@ -137,7 +137,7 @@ class SpeedSection:
         # The *task type* decides whether there is a speed section at all, not
         # the turnpoint roles. An XC/Waypoints task is "a simple route from
         # waypoints without cylinders", and ``model/validation.py`` already
-        # exempts it from the SSS/ESS rules on exactly that ground — so a
+        # exempts it from the SSS/ESS rules on exactly that ground, so a
         # waypoints task carrying stray ``SSS``/``ESS`` annotations has no
         # speed section however they are arranged, and measuring one would let
         # unchecked annotations override the type.
@@ -180,5 +180,5 @@ class SpeedSection:
 
     @property
     def distance_m(self) -> float:
-        """The speed section distance in meters — §7.2's ``distanceSpeedSection``."""
+        """The speed section distance in meters (§7.2's ``distanceSpeedSection``)."""
         return self.to_ess_m - self.pre_start_m

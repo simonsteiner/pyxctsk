@@ -2,7 +2,7 @@
 
 Its own module because both the domain model and the QR models need it and
 neither should import the other. It is the one value type that validates on
-construction — an out-of-range hour is rejected in ``__post_init__``, unlike
+construction: an out-of-range hour is rejected in ``__post_init__``, unlike
 the task dataclasses, which are checked by ``validation.py`` instead.
 
 Both of its refusals are one :class:`~pyxctsk.exceptions.InvalidTimeOfDayError`
@@ -66,7 +66,7 @@ class TimeOfDay:
         """Parse from JSON string format.
 
         Args:
-            time_str: The JSON value to parse — a string, if it is a time.
+            time_str: The JSON value to parse (a string, if it is a time).
 
         Returns:
             TimeOfDay: Parsed TimeOfDay object.

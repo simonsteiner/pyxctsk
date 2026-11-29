@@ -134,7 +134,7 @@ class TestOptimizePlaneRoute:
 
         The winner used to be the placement strictly shorter than infinity,
         guarded by ``assert best is not None  # _INITIAL_PLACEMENTS is never
-        empty`` — which fired whenever all three lengths overflowed. Whether
+        empty``, which fired whenever all three lengths overflowed. Whether
         such a route can be put back on the earth is the plane's question.
         """
         circles = [(0.0, 0.0, 0.0), (1_000.0, 0.0, 1e308), (2_000.0, 0.0, 0.0)]

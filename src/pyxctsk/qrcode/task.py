@@ -159,7 +159,7 @@ class QRCodeTask:
         The shape follows from :attr:`task_type` alone. A WAYPOINTS task is the
         simplified XC/Waypoints form, identified by ``"T": "W"``; anything else
         is the competition form, whose only defined ``taskType`` is
-        ``"CLASSIC"``. To render a task in the other shape, change its type —
+        ``"CLASSIC"``. To render a task in the other shape, change its type;
         see :meth:`as_waypoints`.
 
         Returns:
@@ -181,7 +181,7 @@ class QRCodeTask:
         Each format is identified by its own task-type key, and only that:
         ``T`` for the simplified one, ``taskType`` for the competition one.
         The competition format has no ``T``, so there is no ambiguity. Version
-        is not part of the discriminator — a payload missing ``V`` is still
+        is not part of the discriminator: a payload missing ``V`` is still
         plainly a waypoints task, and treating it as a competition one left the
         task type unset and swallowed ``T`` as an unknown key.
 
@@ -191,8 +191,8 @@ class QRCodeTask:
         silently dropped.
 
         **The shape is decided once.** Deciding it twice, on two different
-        inputs — here on the payload's keys, and in :meth:`to_dict` on
-        :attr:`task_type` — would let :class:`_CompetitionTaskType` put the two
+        inputs (here on the payload's keys, and in :meth:`to_dict` on
+        :attr:`task_type`), would let :class:`_CompetitionTaskType` put the two
         into disagreement, because it reads the legacy ``"W"`` spelling that
         the competition shape's ``taskType`` sometimes carried: a payload read
         in one shape would write itself in the other and drop the goal, the
@@ -222,7 +222,7 @@ class QRCodeTask:
         Rendering the simplified shape is a change of task type, not a mode
         flag: ``to_dict`` follows :attr:`task_type` and nothing else.
 
-        The copy is reduced to what the format can represent — "a simple route
+        The copy is reduced to what the format can represent: "a simple route
         from waypoints without cylinders". Radii, turnpoint types, descriptions,
         the timing sections and the earth model are dropped, because the
         simplified payload has nowhere to put them. Serialized output is
@@ -257,7 +257,7 @@ class QRCodeTask:
         """Convert to a QR code URL string.
 
         Args:
-            compressed: If True, emit the ``XCTSKZ:`` form — the same JSON
+            compressed: If True, emit the ``XCTSKZ:`` form: the same JSON
                 zlib-compressed and base64-encoded, which the spec prefers going
                 forward because it fits far more task into a scannable code.
 
@@ -349,7 +349,7 @@ class QRCodeTask:
 class _CompetitionTaskType(Field):
     """``taskType``, which this shape reads more spellings than it writes.
 
-    ``CLASSIC`` is the only value the competition shape defines — a WAYPOINTS
+    ``CLASSIC`` is the only value the competition shape defines; a WAYPOINTS
     task is the *other* shape, named by ``T``. So the key is read leniently,
     because older payloads did spell the waypoints type here (as ``WAYPOINTS``
     or ``W``), and written as the one constant this shape means.
@@ -386,7 +386,7 @@ class _TakeoffTimes(Field):
     """The takeoff window, which this format keeps at the root.
 
     Two keys and one attribute: ``to`` and ``tc`` are root keys rather than an
-    object, and both are written even when there is no takeoff — as explicit
+    object, and both are written even when there is no takeoff, as explicit
     nulls, which is what the reference producer emits and what the golden
     strings carry. A row owning two keys is what keeps that a row rather than a
     special case bolted onto the task's writer.
@@ -441,7 +441,7 @@ _A_LIST_OR_NOTHING = Optionality(
     carry_unreadable=True,
 )
 
-#: ``e``: WGS84 is 0 (the default, so never written) and the FAI sphere 1 — an
+#: ``e``: WGS84 is 0 (the default, so never written) and the FAI sphere 1, an
 #: integer a producer may have written as a string.
 EARTH_MODEL_WIRE = {EarthModel.WGS84: 0, EarthModel.FAI_SPHERE: 1}
 _EARTH_MODEL = wire_int_codec(EARTH_MODEL_WIRE)

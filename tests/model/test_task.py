@@ -50,7 +50,7 @@ class TestTimeOfDay:
         # Test string representation
         assert str(time) == "10:30:45Z"
 
-        # Test JSON serialization — the bare value, quoted later by json.dumps.
+        # Test JSON serialization: the bare value, quoted later by json.dumps.
         json_str = time.to_json_string()
         assert json_str == "10:30:45Z"
 

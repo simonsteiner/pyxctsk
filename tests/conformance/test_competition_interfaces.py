@@ -28,7 +28,7 @@ from tests.corpus import reference_task
 
 
 class TestObsoleteSSSDirection:
-    """Finding 4 — ``sss.direction`` is obsolete and must be ignored on read.
+    """Finding 4: ``sss.direction`` is obsolete and must be ignored on read.
 
     Spec: "this has been obsolete. Devices must ignore this field when reading a
     task and should produce some value when exporting a task in order to stay
@@ -83,7 +83,7 @@ class TestObsoleteSSSDirection:
 
 
 class TestGoalSerializedShape:
-    """Findings 1 and 6 — the goal object's keys are type/deadline/finishAltitude.
+    """Findings 1 and 6: the goal object's keys are type/deadline/finishAltitude.
 
     Spec: ``finishAltitude`` is "number, optional, meters AGL - elevated goal
     altitude". ``lineLength`` is not in the spec at all.
@@ -145,7 +145,7 @@ class TestGoalSerializedShape:
         """Files written by older pyxctsk versions must still parse.
 
         The key carried nothing the turnpoints did not already say, so it is
-        read past rather than stored — and never echoed back on output.
+        read past rather than stored, and never echoed back on output.
         """
         goal = {"type": "LINE", "deadline": "18:00:00Z", "lineLength": "800.0"}
         task = Task.from_json(task_json(goal=goal))
@@ -159,7 +159,7 @@ class TestGoalSerializedShape:
 
 
 class TestNumericEdgeCases:
-    """Findings 5 and 11 — numeric handling must match the reference.
+    """Findings 5 and 11: numeric handling must match the reference.
 
     Spec: ``radius`` and ``altSmoothed`` are typed "number", not integer. The
     polyline reference implementation rounds with Java's ``Math.round``.
@@ -196,7 +196,7 @@ class TestNumericEdgeCases:
 
 
 class TestTaskTypeValue:
-    """Finding 10 — ``taskType`` in the competition format is only "CLASSIC".
+    """Finding 10: ``taskType`` in the competition format is only "CLASSIC".
 
     Spec: the v2 competition format defines ``"taskType": "CLASSIC"``. An
     XC/Waypoints task is signalled by ``"T": "W"`` in the simplified format,
@@ -286,7 +286,7 @@ class TestTurnpointCoordinatesAreNeverInvented:
 
     Both QR formats require ``z``. Defaulting the coordinates to zero produced
     a valid-looking turnpoint in the Gulf of Guinea and reported the task as
-    read successfully — a silent fallback papering over malformed input.
+    read successfully, a silent fallback papering over malformed input.
     """
 
     def _from_dict(self, data):

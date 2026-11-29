@@ -80,7 +80,7 @@ def encode_waypoint_turnpoint(lon: float, lat: float, alt: int) -> str:
     """Encode a waypoint as the three numbers of an XC/Waypoints ``z`` field.
 
     The XC/Waypoints task is a "simple route from waypoints without cylinders",
-    so its ``z`` carries only longitude, latitude and altitude — appending a
+    so its ``z`` carries only longitude, latitude and altitude; appending a
     radius here would not round-trip against XCTrack.
 
     Args:
@@ -102,11 +102,11 @@ def decode_nums(encoded_str: str) -> list[int]:
     """Decode a string of encoded numbers using the polyline algorithm.
 
     Reads exactly what :func:`encode_num` writes: every character is a chunk
-    from ``?`` to ``~`` (63–126), and the string ends on a final chunk
+    from ``?`` to ``~`` (63-126), and the string ends on a final chunk
     (``?`` to ``^``), and no number takes more than the seven chunks a 32-bit
     integer does. Anything else is refused rather than decoded, because the
     reference decoder reads any character as a chunk and drops an
-    unterminated tail — junk becomes numbers, and a truncated string becomes
+    unterminated tail, so junk becomes numbers, and a truncated string becomes
     a shorter list that still looks like a turnpoint.
 
     Args:

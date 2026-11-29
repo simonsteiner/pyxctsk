@@ -124,7 +124,7 @@ def drawing_to_geojson(drawing: TaskDrawing) -> dict[str, Any]:
     """Generate GeoJSON from an already-derived task drawing.
 
     Use this to render one drawing in both formats without optimizing the route
-    twice — see :func:`pyxctsk.export.kml.drawing_to_kml`.
+    twice; see :func:`pyxctsk.export.kml.drawing_to_kml`.
 
     Args:
         drawing: The task drawing to render.

@@ -56,8 +56,8 @@ def qrcode_image(task_name: str) -> Response | tuple[Response, int]:
     if not xctsk_path.exists():
         return json_error(".xctsk file not found for this task", 404)
     # One call, one row of pyxctsk's rendering table. This used to be the
-    # library's six-line PNG incantation copied out — parse, to_qr_code_task,
-    # to_string, generate_qrcode_image, BytesIO, save — beside a hand-written
+    # library's six-line PNG incantation copied out (parse, to_qr_code_task,
+    # to_string, generate_qrcode_image, BytesIO, save) beside a hand-written
     # media type, which is the duplication `pyxctsk/renderer.py` exists to hold.
     fmt = OUTPUT_FORMATS["png"]
     try:

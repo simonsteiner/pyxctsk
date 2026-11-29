@@ -1,14 +1,14 @@
 """Rendering a task as a map: KML and GeoJSON.
 
-These modules turn a :class:`~pyxctsk.Task` into something a map can draw —
+These modules turn a :class:`~pyxctsk.Task` into something a map can draw:
 cylinders as polygons, the optimized route as a line, the goal line and its
 control zone as their own shapes. They read the task and the distance
 calculations; nothing reads back into them, which is what makes this the
 outermost layer of the library.
 
-- :mod:`~pyxctsk.export.kml` — ``task_to_kml``, ``drawing_to_kml``
-- :mod:`~pyxctsk.export.geojson` — ``generate_task_geojson``, ``drawing_to_geojson``
-- :mod:`~pyxctsk.export.common` — ``TaskDrawing`` and its features, plus the styling both writers need
+- :mod:`~pyxctsk.export.kml`: ``task_to_kml``, ``drawing_to_kml``
+- :mod:`~pyxctsk.export.geojson`: ``generate_task_geojson``, ``drawing_to_geojson``
+- :mod:`~pyxctsk.export.common`: ``TaskDrawing`` and its features, plus the styling both writers need
 
 ``TaskDrawing.from_task`` derives what a task looks like once, and its
 ``features`` (cylinders, route, goal line, control zone) are what both writers

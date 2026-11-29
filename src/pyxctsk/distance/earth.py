@@ -2,12 +2,12 @@
 
 FAI Sporting Code S7F §4.2 admits the WGS84 ellipsoid; XCTrack's ``earthModel``
 field also offers the FAI sphere (R = 6 371 km), and a task that declares it
-must have *every* length measured there — route, legs, goal line and control
+must have *every* length measured there: route, legs, goal line and control
 zone alike (ADR 0003). This module is where that choice is made, once, and the
 rest of ``distance/`` takes an :data:`EarthModelLike` and passes it down.
 
 That claim was not true of ``plane.py``, which built the same two earths a
-second time and in a different formalism — ``Geod`` here, PROJ CRSes there —
+second time and in a different formalism (``Geod`` here, PROJ CRSes there),
 so adding an earth model, or correcting the sphere's radius, meant editing two
 files and only one of them refused an unknown value. Both shapes of an earth
 model live here now: :func:`geod_for_earth_model` for measuring on it, and
@@ -17,8 +17,8 @@ Split out of ``turnpoint.py``, which had grown to hold four unrelated things
 under a name that covered one of them.
 
 **An earth has a far side, and this module owns it.** Every point placed at a
-distance from a centre — a route point snapped onto its cylinder (§7.1.7), a
-cylinder's outline, a goal line's end — goes through
+distance from a centre (a route point snapped onto its cylinder (§7.1.7), a
+cylinder's outline, a goal line's end) goes through
 :func:`geodesic_destination`, which refuses a distance no point on this earth
 lies at, with :class:`~pyxctsk.exceptions.UnmeasurableRouteError`. pyproj
 walks a geodesic past the antipode and round again for as long as it is asked,
@@ -45,7 +45,7 @@ _FAI_SPHERE_GEOD = Geod(a=FAI_SPHERE_RADIUS_M, b=FAI_SPHERE_RADIUS_M)
 
 
 #: What a caller may hand any of these functions to pick an earth model: an
-#: ``EarthModel`` member, its string value, or None for the WGS84 default —
+#: ``EarthModel`` member, its string value, or None for the WGS84 default,
 #: the three ADR 0003 settled on. It was spelled ``object`` in 16 signatures
 #: and described in four docstrings, which meant the type checker could see
 #: nothing: ``geodesic_distance(a, b, "WSG84")`` and ``…, 42)`` both passed
@@ -149,7 +149,7 @@ def name_of(earth_model: EarthModelLike) -> str:
     """Name an earth model for output, saying so when it is the default.
 
     The report published this string, so it knew what the two earths are called
-    and that a missing value means WGS84 — knowledge belonging to the module
+    and that a missing value means WGS84, knowledge belonging to the module
     that owns the choice, not to the one rendering it. Raising on a value that
     names no earth model comes with it: the report's ``model.value if model``
     could not have been asked about a string.
@@ -239,14 +239,14 @@ def geodesic_destination(
     ProjectionCorrection snap (§7.1.7), a cylinder's outline and a goal line's
     ends all ask here, because all three promise a point that far from the
     centre and pyproj does not check that promise. It walks the geodesic for
-    as long as it is told — past the antipode and round again — and returns
+    as long as it is told (past the antipode and round again) and returns
     wherever it stopped: 10^300 m due north of the equator lands 2 924 km away. A
     cylinder that size has no boundary, and the route snapped onto "it" used
     to be measured with exit 0.
 
     So the point is measured back. A distance past the far side of the earth
-    — πR on the FAI sphere, about half the meridian (20 004 km) on WGS84, a
-    little less for an azimuth that misses the antipode on the ellipsoid —
+    (πR on the FAI sphere, about half the meridian (20 004 km) on WGS84, a
+    little less for an azimuth that misses the antipode on the ellipsoid)
     does not come back as itself, and is refused. A negative distance walks
     the opposite azimuth, and is measured back as its magnitude: what a
     negative radius means is not this function's question.
@@ -259,8 +259,8 @@ def geodesic_destination(
             value, or None for WGS84).
 
     Returns:
-        (lon, lat) of the point, in degrees — pyproj's order, which is what the
-        drawing callers write out and :func:`snap_to_boundary` flips.
+        (lon, lat) of the point, in degrees (pyproj's order, which is what the
+        drawing callers write out and :func:`snap_to_boundary` flips).
 
     Raises:
         UnmeasurableRouteError: If no point on this earth lies ``distance``

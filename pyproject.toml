@@ -31,7 +31,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # QR *image* handling only. Reading and writing the XCTSK:/XCTSKZ: strings
-# themselves needs nothing beyond the core — it is rendering one as a PNG and
+# themselves needs nothing beyond the core; it is rendering one as a PNG and
 # reading one back out of an image that needs Pillow, qrcode and zxing-cpp.
 # They are an extra rather than a dependency because the code is written for
 # their absence: `parser.py` and `qrcode/image.py` both import them under
@@ -109,13 +109,13 @@ convention = "google"
 known-first-party = ["pyxctsk"]
 
 [tool.ruff.lint.per-file-ignores]
-# scripts/ holds utilities, not library code — don't require docstrings there.
+# scripts/ holds utilities, not library code; don't require docstrings there.
 "scripts/**" = ["D"]
 # __init__.py re-exports; allow unsorted/star-style re-export conveniences.
 "src/pyxctsk/__init__.py" = ["F401"]
 
 # The only mypy configuration. There used to be a mypy.ini beside this, and
-# because it was passed explicitly it won — so these strict flags were inert
+# because it was passed explicitly it won, so these strict flags were inert
 # and `disable_error_code = no-untyped-def, no-untyped-call` applied instead,
 # while CLAUDE.md claimed strict mode. Nine functions in src/ were untyped.
 [tool.mypy]
@@ -143,7 +143,7 @@ module = [
 ]
 ignore_missing_imports = true
 
-# Tests are checked too — the lefthook hook runs mypy over whatever is staged —
+# Tests are checked too (the lefthook hook runs mypy over whatever is staged),
 # but a test function is not required to annotate `-> None`. That rule is about
 # a caller knowing what it gets back, and nothing calls a test. The checks that
 # find real mistakes in a test (attr-defined, arg-type, union-attr) stay on.

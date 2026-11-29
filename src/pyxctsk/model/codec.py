@@ -11,7 +11,7 @@ The rules, once each:
   wire it is not a number. ``load_json`` refuses ``NaN`` and ``Infinity``, but
   ``from_dict`` takes dicts that never went through it, so finiteness is
   checked here too.
-- **A number may be spelled as a string** — in JSON's own number grammar,
+- **A number may be spelled as a string**, in JSON's own number grammar,
   nothing looser. Burnair writes ``"radius": "700"``, and producers have
   written the QR version and earth model as strings; it is one rule for every
   number rather than a flag on some of them. It is written back as a number.
@@ -19,7 +19,7 @@ The rules, once each:
   cannot be written back out.
 
 Each raises :class:`~pyxctsk.exceptions.MalformedPayloadError`, which the
-table locates — ``turnpoints[0].radius: expected a finite number, got 'inf'``.
+table locates (e.g. ``turnpoints[0].radius: expected a finite number, got 'inf'``).
 """
 
 import math
@@ -62,7 +62,7 @@ def read_at(segment: str, read: Callable[[Any], T], raw: Any) -> T:
     except KeyError as exc:
         # A required key that is not there. The key itself is the location,
         # which is one level deeper than ``segment`` only when a row reads a
-        # key it does not own — so name the key that was missing.
+        # key it does not own, so name the key that was missing.
         raise MalformedPayloadError(
             "required key is missing", str(exc.args[0]) if exc.args else segment
         ) from exc
@@ -87,7 +87,7 @@ def _identity(value: Any) -> Any:
     return value
 
 
-#: JSON's own number grammar — what "a number spelled as a string" means.
+#: JSON's own number grammar: what "a number spelled as a string" means.
 #: Python's ``int`` and ``float`` read far more: padding, ``1_000``, ``inf``,
 #: and digits from every script, so ``"٣"`` would be a radius of 3 metres.
 _JSON_NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?")
@@ -110,7 +110,7 @@ def _describe(raw: Any) -> str:
 def _wire_number(raw: Any) -> int | float | None:
     """The number a wire value is or spells, keeping JSON's int/float; else None.
 
-    None for a boolean, a container, and a string outside JSON's grammar — and
+    None for a boolean, a container, and a string outside JSON's grammar, and
     for an integer string too long for Python to convert, which no float could
     hold either.
     """
@@ -184,11 +184,11 @@ def _read_text(raw: Any) -> str:
     return raw
 
 
-#: Any finite number — the elevated goal's height above the last turnpoint.
+#: Any finite number: the elevated goal's height above the last turnpoint.
 #: An integer stays an integer, so what was read is what is written.
 NUMBER = Codec(_identity, _read_number)
 
-#: A number this library holds as whole metres — a radius or an altitude. The
+#: A number this library holds as whole metres (a radius or an altitude). The
 #: QR encoding can only carry whole metres, so a fractional value is rounded on
 #: the way in; see :mod:`pyxctsk.model.rounding` for which way.
 WHOLE_METRES = Codec(_identity, lambda raw: round_half_up(_read_number(raw)))
@@ -233,7 +233,7 @@ def wire_int_codec(table: Mapping[Any, int]) -> Codec:
     Args:
         table: Each value's wire integer. Must be one-to-one. The integer is
             read by :data:`INTEGER`, so a string spelling one is accepted and a
-            JSON ``true`` — which Python calls ``1`` — is not.
+            JSON ``true`` (which Python calls ``1``) is not.
 
     Returns:
         Codec: Writing ``table[value]``, and reading its inverse.

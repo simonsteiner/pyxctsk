@@ -1,7 +1,7 @@
 name: CI
 
 # The release gate on every pull request and every push to main, so a change
-# that breaks it is caught when it is made rather than when a release is cut —
+# that breaks it is caught when it is made rather than when a release is cut:
 # the 0.6.0 release failed on 3.12+ for a type-check nobody had run there.
 # release.yml and publish.yml call this workflow rather than copying the
 # matrix, so the gate is defined once.

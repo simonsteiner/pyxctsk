@@ -17,7 +17,7 @@ uv run ruff check --fix src/ tests/ scripts/  # lint and autofix
 uv run ruff format src/ tests/ scripts/  # format
 uv run mypy src/ tests/  # type-check (strict flags set in pyproject.toml)
 uv run rumdl check .  # lint Markdown
-uv run lefthook install  # enable the pre-commit hooks (ruff, mypy, rumdl, cspell, token budget)
+uv run lefthook install  # enable the pre-commit hooks (ruff, mypy, rumdl, cspell, token budget, dashes)
 uv run lefthook run pre-commit  # run the hooks on staged files
 uv run python scripts/check_qr_deps.py  # check the qr extra imports and decodes
 scripts/verify.sh  # the full CI and release gate, including tests from the built sdist
@@ -107,13 +107,13 @@ uv run pyxctsk distances task.xctsk --format text  # try the CLI
 
 ## Docs
 
-- `README.md` — what the library does, installation, Python and CLI usage.
-- `docs/setup.md` — development setup, code-quality tools and troubleshooting.
-- `docs/releasing.md` — how a release is cut and published to PyPI; read before touching the release workflows or scripts.
-- `docs/updating-dependencies.md` — read before bumping dependencies.
-- `docs/s7f-distance-reference.md` — what S7F defines about task distances and what it leaves open.
-- `docs/adr/` — the route-optimizer, touching and earth-model decisions.
-- `docs/arch-review/` — dated architecture and spec-conformance reviews; read the current two (`2026-08-16-competition-interfaces-audit.md`, `2026-08-18-s7f-2026-conformance-audit.md`) before changing conformance behaviour.
-- `docs/test-review/` — dated test reviews; the newest one's status table is the open test backlog.
-- `scripts/README.md` and `scripts/task_viewer/README.md` — the repository utilities.
-- `CHANGELOG.md` — what each release changed.
+- `README.md`: what the library does, installation, Python and CLI usage.
+- `docs/setup.md`: development setup, code-quality tools and troubleshooting.
+- `docs/releasing.md`: how a release is cut and published to PyPI; read before touching the release workflows or scripts.
+- `docs/updating-dependencies.md`: read before bumping dependencies.
+- `docs/s7f-distance-reference.md`: what S7F defines about task distances and what it leaves open.
+- `docs/adr/`: the route-optimizer, touching and earth-model decisions.
+- `docs/arch-review/`: dated architecture and spec-conformance reviews; read the current two (`2026-08-16-competition-interfaces-audit.md`, `2026-08-18-s7f-2026-conformance-audit.md`) before changing conformance behaviour.
+- `docs/test-review/`: dated test reviews; the newest one's status table is the open test backlog.
+- `scripts/README.md` and `scripts/task_viewer/README.md`: the repository utilities.
+- `CHANGELOG.md`: what each release changed.

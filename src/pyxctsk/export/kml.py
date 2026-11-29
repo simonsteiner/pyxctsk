@@ -37,8 +37,8 @@ _NOT_XML_CHAR = re.compile(
 def _xml_text(text: str) -> str:
     r"""Return ``text`` with each character XML cannot carry replaced by U+FFFD.
 
-    A name may hold any character JSON and UTF-8 can — the reader keeps
-    ``"a\u0001"`` as text, because the full and QR formats both carry it — but
+    A name may hold any character JSON and UTF-8 can (the reader keeps
+    ``"a\u0001"`` as text, because the full and QR formats both carry it), but
     KML is XML 1.0, and simplekml raised ``xml.parsers.expat.ExpatError`` on
     one, outside the library's error hierarchy. Replaced rather than refused, so
     one stray control character costs a glyph rather than the whole map; and

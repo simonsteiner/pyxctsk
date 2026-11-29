@@ -71,7 +71,7 @@ class TestWithoutTheOptionalDependencies:
     """The documented behaviour when Pillow and zxing-cpp are absent.
 
     They are the library's only optional dependency, and both modules that use
-    them carry a ``try: import ... except ImportError`` fallback — which
+    them carry a ``try: import ... except ImportError`` fallback, which
     nothing exercised, because the test environment always has them. One
     ``monkeypatch`` reaches the branch that real users without the extras hit.
     """
@@ -88,7 +88,7 @@ class TestWithoutTheOptionalDependencies:
     def test_the_parser_declines_an_image_rather_than_crashing(self, monkeypatch):
         """An image is simply not a format this install can read.
 
-        The adapter returns None, so the input falls through to the others —
+        The adapter returns None, so the input falls through to the others,
         not a NameError from the module-level ``Image = None``. The message
         used to be the same flat "invalid format" every other failure gave,
         which made a missing install indistinguishable from a corrupt file; it

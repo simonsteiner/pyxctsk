@@ -5,8 +5,8 @@ class TestTheFrontDoorNamesTheAnswers:
     """`pyxctsk.__all__` is the whole library's interface, not a sample of it.
 
     Its export set had no rule: it carried 7 of `pyxctsk.distance`'s 22 names,
-    including `distance_through_centers` — documented as "the primitive, not
-    the published number" — while `center_distance`, the call that docstring
+    including `distance_through_centers` (documented as "the primitive, not
+    the published number"), while `center_distance`, the call that docstring
     tells you to make instead, was absent. It also exported `OptimizedRoute`
     and `task_distances_from` without exporting anything that could build the
     argument, which is why `docs/s7f-distance-reference.md` reached past it.
@@ -47,7 +47,7 @@ class TestTheFrontDoorNamesTheAnswers:
     def test_the_published_reading_travels_with_the_primitive(self):
         """Exporting `distance_through_centers` alone is what misled a caller.
 
-        The primitive stays — it is a real function over `TaskTurnpoint`s — but
+        The primitive stays (it is a real function over `TaskTurnpoint`s), but
         the number a task board publishes has to be reachable beside it.
         """
         import pyxctsk

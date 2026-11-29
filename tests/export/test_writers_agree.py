@@ -174,7 +174,7 @@ class TestBothWritersAgree:
         """KML wrote "Course Line" where GeoJSON wrote "Optimized Route".
 
         The same line, two user-visible names, each pinned as expected by a
-        test in its own file — so the suite enforced the divergence rather
+        test in its own file, so the suite enforced the divergence rather
         than catching it. The name is the drawing's answer now, and it is the
         glossary's term.
         """
@@ -268,7 +268,7 @@ class TestBothWritersAgree:
     def test_an_ordinary_turnpoint_is_described_without_a_role(self, role):
         """It has none, and printing `Type: None` said otherwise.
 
-        Both spellings of "no role" describe the same — the asymmetry
+        Both spellings of "no role" describe the same thing: the asymmetry
         the feature normalizes away, applied here too.
         """
         task = three_turnpoint_task(GoalType.CYLINDER)
@@ -301,7 +301,7 @@ class TestBothWritersAgree:
         ) == ROUTE_COLOR.kml(ROUTE_ALPHA)
 
     def test_both_writers_draw_the_goal_line_in_one_colour(self):
-        """It was red in KML and green in GeoJSON — the same shape, two colours."""
+        """It was red in KML and green in GeoJSON: the same shape, two colours."""
         drawing = TaskDrawing.from_task(three_turnpoint_task(GoalType.LINE))
         assert drawing.goal_line is not None, "this task has a goal line to draw"
 
@@ -339,7 +339,7 @@ class TestBothWritersAgree:
     def test_neither_writer_declares_a_colour_of_its_own(self):
         """The structural half: a colour literal in a writer is the drift itself.
 
-        Every defect this class covers was a colour spelled out in a writer —
+        Every defect this class covers was a colour spelled out in a writer:
         a `simplekml.Color` constant, a `#rrggbb` string, or an `aabbggrr` one
         typed by hand. The palette is the only place those may appear, so a new
         one appearing in a writer fails here rather than in a map three months
@@ -348,8 +348,8 @@ class TestBothWritersAgree:
         The `aabbggrr` rule is by shape, so any quoted 8-hex-digit literal in a
         writer trips it, colour or not. That is deliberate: nothing else in these
         two modules has wanted one, and the failure is a prompt to move a colour
-        into the palette or to narrow this check on purpose — the same kind of
-        review gate as `EXPECTED_DEFERRED_IMPORTS` in test_layering.py.
+        into the palette or to narrow this check on purpose (the same kind of
+        review gate as `EXPECTED_DEFERRED_IMPORTS` in test_layering.py).
         """
         moved_to = "move it into common.py's palette, or narrow this check"
         package = Path(common.__file__).parent

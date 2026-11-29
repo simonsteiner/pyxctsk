@@ -3,19 +3,19 @@
 A second, independent encoding of the same competition task: single-letter
 keys, integers for its constrained values, and polyline-compressed coordinates, so the resulting QR
 code stays small enough to read on a phone in sunlight. It is a *format*, not
-a second domain model — anything the format cannot represent is dropped on the
+a second domain model: anything the format cannot represent is dropped on the
 way in, not invented on the way out.
 
 The modules:
 
-- :mod:`~pyxctsk.qrcode.task` — ``QRCodeTask`` and the ``XCTSK:`` /
+- :mod:`~pyxctsk.qrcode.task`: ``QRCodeTask`` and the ``XCTSK:`` /
   ``XCTSKZ:`` URL schemes
-- :mod:`~pyxctsk.qrcode.models` — the nested ``QRCodeTurnpoint``, ``QRCodeSSS``,
+- :mod:`~pyxctsk.qrcode.models`: the nested ``QRCodeTurnpoint``, ``QRCodeSSS``,
   ``QRCodeGoal``, ``QRCodeTakeoff``
-- :mod:`~pyxctsk.qrcode.encoding` — the polyline codec for the ``z`` field
-- :mod:`~pyxctsk.qrcode.conversion` — ``Task`` ↔ ``QRCodeTask``, the only
+- :mod:`~pyxctsk.qrcode.encoding`: the polyline codec for the ``z`` field
+- :mod:`~pyxctsk.qrcode.conversion`: ``Task`` ↔ ``QRCodeTask``, the only
   module that imports both
-- :mod:`~pyxctsk.qrcode.image` — optional QR image rendering and reading
+- :mod:`~pyxctsk.qrcode.image`: optional QR image rendering and reading
 
 The QR models hold the model's own enums (``TurnpointType``, ``GoalType`` …);
 the integers the format writes them as are codecs in the field tables.
@@ -30,8 +30,8 @@ file; the re-exports below are for callers outside it.
 
 :mod:`~pyxctsk.qrcode.conversion` sits above both packages: it is the only
 module that imports :mod:`pyxctsk.model` and this one together. The two
-convenience methods that read the other way — :meth:`~pyxctsk.Task.to_qr_code_task`
-and :meth:`QRCodeTask.to_task` — reach it through function-local imports for
+convenience methods that read the other way (:meth:`~pyxctsk.Task.to_qr_code_task`
+and :meth:`QRCodeTask.to_task`) reach it through function-local imports for
 that reason, and for no other.
 """
 

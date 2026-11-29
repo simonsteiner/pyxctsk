@@ -14,7 +14,7 @@ release renames that section to `## [vX.Y.Z] - <date>` and leaves a fresh empty
 `## [Unreleased]` above it (`scripts/changelog_extract.py roll`), and refuses to
 run while it is empty or when the version already has a section.
 
-## Option A — GitHub Actions
+## Option A: GitHub Actions
 
 Actions → **Release 🚀** → *Run workflow* on `main` → choose the bump
 (`patch`/`minor`/`major`). It runs only on `main`; started from another branch,
@@ -24,7 +24,7 @@ every job is skipped.
 
 1. runs the CI gate (`ci.yml`) on the commit being released
 2. makes the release commit and tag with [`scripts/prepare_release.sh`](../scripts/prepare_release.sh) (below)
-3. pushes both to `main` in one atomic push — rejected if `main` moved since
+3. pushes both to `main` in one atomic push, rejected if `main` moved since
    the run started
 4. dispatches `publish.yml` at the tag
 
@@ -32,7 +32,7 @@ A tag pushed with `GITHUB_TOKEN` does not start workflows, but a
 `workflow_dispatch` does, which is why step 4 exists and why the trusted
 publisher only needs to name `publish.yml`. Releases run one at a time.
 
-## Option B — Local script
+## Option B: Local script
 
 ```bash
 scripts/release.sh minor   # or: major | patch (default)
@@ -111,7 +111,7 @@ same workflow rather than repeating the matrix.
 
 ## Manual fallback
 
-If the scripts are unavailable, a reduced form of the same steps by hand — the
+If the scripts are unavailable, here is a reduced form of the same steps by hand; the
 tag push runs **Publish**, with the same checks. It skips
 [`prepare_release.sh`](../scripts/prepare_release.sh)'s guards and its undo on
 failure, so check three things yourself: before you start, that

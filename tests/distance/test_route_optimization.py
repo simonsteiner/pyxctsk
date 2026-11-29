@@ -1,4 +1,4 @@
-"""Unit tests for the Ding–Xie–Jiang alternating route optimizer.
+"""Unit tests for the Ding-Xie-Jiang alternating route optimizer.
 
 These tests exercise the planar solver through its two entry points and the
 TurnpointGeometry seam that lets route orchestration use lightweight fakes.
@@ -52,7 +52,7 @@ def test_the_protocol_declares_exactly_what_the_optimizer_reads():
     """Neither more nor less: both directions have been wrong here.
 
     Too many, twice. ``earth_model`` was declared because the optimizer picked
-    the route's earth off the *first* turnpoint — so a misspelling on any
+    the route's earth off the *first* turnpoint, so a misspelling on any
     other was ignored, and a list mixing the two earths measured differently
     depending on which came first. It is an argument of the optimizer now.
     ``goal_type`` was declared because ``plane_circle`` read it to
@@ -236,8 +236,8 @@ class TestNoPointLiesPastTheFarSideOfTheEarth:
     pyproj walks a geodesic for as long as it is asked to, past the antipode
     and round again, and returns wherever it stopped. A cylinder that reaches
     past the far side of the earth has no boundary there, so every point
-    placed on one — a route point snapped onto it (§7.1.7), an outline, a goal
-    line's end — was somewhere else, finite and wrong: a 10^300 m goal
+    placed on one (a route point snapped onto it per §7.1.7, an outline, a goal
+    line's end) was somewhere else, finite and wrong: a 10^300 m goal
     cylinder measured 2 941 637 m with exit 0.
     """
 
@@ -297,7 +297,7 @@ class TestTaskAreaCenter:
         """A task at ±180° centres near ±180°, not near 0°.
 
         Averaging longitudes directly puts this centre at -60°, half a world
-        from the task — which is what the mean-of-longitudes rule did.
+        from the task, which is what the mean-of-longitudes rule did.
         """
         lat, lon = task_area_center([(-17.0, 179.5), (-17.0, -179.5), (-17.2, -179.0)])
 
@@ -322,7 +322,7 @@ class TestThePlaneCarriesItsEarthModel:
     `LocalPlane.around` used the earth model to build its transformers and then
     dropped it, so every consumer took the model a second time and nothing
     checked the two agreed. `boundary_point` solved in the plane it was given
-    but snapped with the turnpoint's own model — an FAI-sphere boundary point placed
+    but snapped with the turnpoint's own model: an FAI-sphere boundary point placed
     from a WGS84 planar solution, silently, whenever they differed.
     """
 
@@ -354,7 +354,7 @@ class TestTheEarthIsChosenInOnePlace:
 
     One module built the two earths as `Geod`s, the other as PROJ CRSes, in a
     two-branch `if` that paired a datum string with a geographic CRS. Adding an
-    earth model, or correcting the sphere's radius, meant editing both — and
+    earth model, or correcting the sphere's radius, meant editing both, and
     only `earth.py` refused a value naming no earth at all.
     """
 

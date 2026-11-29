@@ -9,14 +9,14 @@ representable rather than staying documented. It holds three things and derives
 the rest:
 
 - the ``Task``, for names, roles and radii,
-- the ``TaskTurnpoint`` cylinders derived from it — which is where a LINE goal
+- the ``TaskTurnpoint`` cylinders derived from it, which is where a LINE goal
   becomes a zero-radius point, the one place that rule is applied,
 - the ``OptimizedRoute`` through those cylinders.
 
 It deliberately does **not** hold the speed section, the goal line or the
 centre distance. The speed section optimizes its own separate launch-to-ESS
 route (§7.2), the goal line is only oriented against this one, and the centre
-distance touches no route at all — each is its own module, and each takes a
+distance touches no route at all; each is its own module, and each takes a
 measured task rather than being folded into it. That keeps the edges running
 one way: ``goal_line`` and ``speed_section`` depend on this module, and it
 depends on neither.
@@ -37,9 +37,9 @@ def task_to_turnpoints(task: Task) -> list[TaskTurnpoint]:
 
     **The one place that reads a goal's type off the model and turns it into
     geometry**, and now genuinely the only one: a LINE goal's cylinder is built
-    with ``radius=0`` — the line is centred on the goal and perpendicular to
+    with ``radius=0`` (the line is centred on the goal and perpendicular to
     the approach, so its optimal crossing is the goal center, degenerate
-    approach included (S7F §6.2.3.1). Anything else stays a cylinder. The
+    approach included, per S7F §6.2.3.1). Anything else stays a cylinder. The
     earth model is not copied onto the cylinders: it is the task's, and it is
     handed to the optimizer once.
 
@@ -49,8 +49,8 @@ def task_to_turnpoints(task: Task) -> list[TaskTurnpoint]:
 
     **A negative radius is refused here**, with the issue :meth:`Task.validate`
     reports for it, because this is where a radius becomes a size. Reading
-    stays lenient — the full and QR formats both carry one, and ``--strict``
-    names it — but it cannot be measured, and the refusal names the task rather
+    stays lenient (the full and QR formats both carry one, and ``--strict``
+    names it), but it cannot be measured, and the refusal names the task rather
     than blaming the route. Every role is refused alike, a takeoff and a LINE
     goal included, whose radius the route does not touch: no role makes a
     negative size mean one, and the drawing outlines it.
@@ -105,9 +105,9 @@ class MeasuredTask:
     task *and* its route takes this rather than the two separately, which is
     what makes a mismatched pair unrepresentable.
 
-    **Unrepresentable, not merely undocumented.** The constructor is public —
-    a test rendering a drawing without the optimizer hands it a route of its
-    own choosing — so the constructor checks the pair rather than trusting
+    **Unrepresentable, not merely undocumented.** The constructor is public (a
+    test rendering a drawing without the optimizer hands it a route of its
+    own choosing), so the constructor checks the pair rather than trusting
     it. The cylinders are not an argument at all: they are derived from the
     task, which is the one place the LINE-goal rule is applied. The route must
     then fit them: one point per turnpoint, measured on the task's earth model,
@@ -115,7 +115,7 @@ class MeasuredTask:
     check by kilometres.
 
     A measured task is a snapshot. It holds the turnpoints and route as they
-    were when it was built, so build it after the task is final — the same
+    were when it was built, so build it after the task is final, the same
     contract ``TaskDrawing`` has, which now holds one.
 
     Attributes:
@@ -144,8 +144,8 @@ class MeasuredTask:
         """Measure a task, optimizing its route once.
 
         The sweep limit is deliberately not a parameter here. It is a knob on
-        the optimizer — reach for ``calculate_iteratively_refined_route`` if
-        you need it — and threading it up through every layer that merely
+        the optimizer (reach for ``calculate_iteratively_refined_route`` if
+        you need it), and threading it up through every layer that merely
         forwards it is the shape ADR 0004 removed for ``angle_step`` and
         ``beam_width``. Nothing but one convergence test has ever set it.
 
@@ -157,7 +157,7 @@ class MeasuredTask:
 
         Raises:
             UnmeasurableRouteError: If the task's local plane cannot represent
-                its route — turnpoints a quarter of the globe from the task
+                its route: turnpoints a quarter of the globe from the task
                 area's centre, or a cylinder larger than the earth.
         """
         return cls(
@@ -169,7 +169,7 @@ class MeasuredTask:
 
     @property
     def total_m(self) -> float:
-        """The task's optimized distance in meters — S7F §7.2's task distance."""
+        """The task's optimized distance in meters (S7F §7.2's task distance)."""
         return self.route.total_m
 
     def cumulative_m(self) -> list[float]:
@@ -177,8 +177,8 @@ class MeasuredTask:
 
         A projection of :attr:`route`, so turnpoint *i*'s entry is by
         construction a prefix of the total. Re-optimizing ``turnpoints[:i+1]``
-        gives a different number — the optimizer treats the last circle it is
-        handed as the finish — which is the bug this value exists to prevent.
+        gives a different number (the optimizer treats the last circle it is
+        handed as the finish), which is the bug this value exists to prevent.
 
         Returns:
             Cumulative distances in meters, one per turnpoint, starting at 0.0.

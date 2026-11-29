@@ -3,7 +3,7 @@
 A 352-line module with no test file of its own: its rules were covered only
 through the two format adapters, in `tests/conformance/` and `tests/qrcode/`.
 That left `TaskStructure` and `validate_structure` never named directly, so a
-third format had no worked example of what presenting one means — and the one
+third format had no worked example of what presenting one means, and the one
 field carrying a default had nothing checking that both adapters set it.
 
 These test the rules where they live. The adapters keep their own tests: this
@@ -109,7 +109,7 @@ class TestTurnpointRoles:
         assert ValidationRule.SPECIAL_NOT_ONCE in rules_of(built)
 
     def test_a_missing_role_is_reported(self):
-        """Exactly once means once, not at most once — so absent counts too."""
+        """Exactly once means once, not at most once, so absent counts too."""
         built = structure(TurnpointType.TAKEOFF, TurnpointType.SSS, None)
 
         assert ValidationRule.SPECIAL_NOT_ONCE in rules_of(built)
@@ -343,7 +343,7 @@ class TestTheFullFormatAdapter:
         assert validate_task(built) == []
 
     def test_it_carries_the_finish_altitude(self):
-        """The field with a default — the one a new adapter is likeliest to drop."""
+        """The field with a default: the one a new adapter is likeliest to drop."""
         built = task(
             turnpoint("A", 46.0, 8.0, radius=400, type=TurnpointType.TAKEOFF),
             turnpoint("S", 46.2, 8.2, radius=400, type=TurnpointType.SSS),

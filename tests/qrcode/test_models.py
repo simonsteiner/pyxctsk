@@ -5,7 +5,7 @@ class TestTheNestedModelsAreReachableOnTheirOwn:
     """``to_dict`` / ``from_dict`` on the objects nested inside a QR task.
 
     The task's own table reaches these shapes directly, so nothing inside the
-    library calls these four methods any more — but they are public API, and
+    library calls these four methods any more, but they are public API, and
     ``QRCodeTakeoff``'s pair had never run at all.
     """
 

@@ -1,4 +1,4 @@
-"""Route optimization for XCTrack tasks via the Ding–Xie–Jiang touring-n-circles algorithm.
+"""Route optimization for XCTrack tasks via the Ding-Xie-Jiang touring-n-circles algorithm.
 
 This module computes the shortest route through a sequence of task turnpoint
 cylinders per FAI Sporting Code S7F 2026 §7 (task distance = shortest path from
@@ -10,9 +10,9 @@ The implementation:
 
 - projects all turnpoint centers into a local Transverse Mercator plane centred
   on the task area (§7.1.2),
-- initializes one route point per turnpoint — from each of three deterministic
+- initializes one route point per turnpoint (from each of three deterministic
   placements, keeping the shortest, because the alternating method finds a
-  *local* optimum and the starting configuration decides which one — and then
+  *local* optimum and the starting configuration decides which one), and then
   alternately fixes the odd- and even-indexed points, updating each free point
   with the exact planar GetOptPi solution (crossing vs. reflection case)
   between its two neighbours,
@@ -35,13 +35,13 @@ cylinders of different radii).
 The two steps either side of the solver live here too: :func:`plane_circle`
 projects a turnpoint into the plane and :func:`point_on_boundary` corrects a
 planar solution back onto its cylinder. :func:`boundary_point` composes the
-three for one circle with fixed neighbours — the single-circle answer beside
-the joint one, which is how tests reach the solver through the earth.
+three for one circle with fixed neighbours (the single-circle answer beside
+the joint one, which is how tests reach the solver through the earth).
 
 The main entry point is `calculate_iteratively_refined_route`, which returns an
 `OptimizedRoute` carrying the points *and* the per-leg distances it measured.
 `optimized_distance` is kept beside it for the common case of wanting only the
-number; anything else — the points, the legs, a cumulative distance — is a field
+number; anything else (the points, the legs, a cumulative distance) is a field
 or method on the route rather than another function here.
 """
 
@@ -55,7 +55,7 @@ from .solver import optimize_plane_route, plane_optimal_point
 from .turnpoint import TurnpointGeometry
 
 #: How many alternating sweeps to allow before giving up. A safety bound, not
-#: an accuracy setting — convergence normally stops far earlier — and the one
+#: an accuracy setting (convergence normally stops far earlier), and the one
 #: genuinely tunable number here: it is what ``num_iterations`` defaults to on
 #: :func:`calculate_iteratively_refined_route` and :func:`optimized_distance`.
 DEFAULT_NUM_ITERATIONS = 100
@@ -69,7 +69,7 @@ class OptimizedRoute:
     found is the only thing that can answer "how far along the route is
     turnpoint i". Keeping the legs is what makes
     :meth:`cumulative_m` a projection of the route rather than a second
-    optimization over a truncated task — the two do not agree, and re-deriving
+    optimization over a truncated task: the two do not agree, and re-deriving
     the answer once cost n optimizer runs per task.
 
     Attributes:
@@ -95,7 +95,7 @@ class OptimizedRoute:
         """Distance along the route to each point, in meters.
 
         One entry per point, starting at 0.0 for the takeoff, so the last entry
-        equals :attr:`total_m`. A route with no points has no entries — the
+        equals :attr:`total_m`. A route with no points has no entries; the
         ``initial=0.0`` seed would otherwise report a distance to a point that
         does not exist.
 
@@ -138,8 +138,8 @@ def point_on_boundary(
 ) -> tuple[float, float]:
     """ProjectionCorrection (S7F §7.1.7): a planar solution put on the boundary.
 
-    **The one spelling of the rule.** It had two — this one and the loop body
-    of ``route_optimization._corrected_path`` — and they did not agree: one
+    **The one spelling of the rule.** It had two (this one and the loop body
+    of ``route_optimization._corrected_path``), and they did not agree: one
     guarded ``radius == 0.0`` where the other guarded ``<= 0.0``, and one
     snapped against the turnpoint's own radius where the other snapped against
     the projected one. Identical answers today, and two places to change
@@ -148,7 +148,7 @@ def point_on_boundary(
     Args:
         turnpoint: The turnpoint whose circle the point belongs to.
         plane: The projection the point was solved in, which carries the earth
-            model it is snapped back onto — so a planar solution and the
+            model it is snapped back onto, so a planar solution and the
             boundary it is corrected onto cannot be measured on different
             earths.
         plane_point: The planar (x, y) solution.
@@ -186,7 +186,7 @@ def boundary_point(
         turnpoint: The circle to touch.
         prev_point: (lat, lon) of the previous point on the route.
         next_point: (lat, lon) of the next point on the route.
-        plane: The projection to solve in — the task's own, from
+        plane: The projection to solve in: the task's own, from
             ``LocalPlane.around`` over every turnpoint centre, unless the
             caller means something else and says so.
 
@@ -211,7 +211,7 @@ def _corrected_path(
 
     One turn of the §7.1.8 RouteOptimizer crank: project, run the alternating
     sweep, convert back, and apply ProjectionCorrection (§7.1.7). Separated out
-    because §7.1.6 turns it twice — once to find the task area centre, once to
+    because §7.1.6 turns it twice: once to find the task area centre, once to
     use it.
 
     Args:
@@ -226,7 +226,7 @@ def _corrected_path(
     circles = [plane_circle(tp, plane) for tp in turnpoints]
     # The takeoff is a point: the route starts at its centre whatever its
     # radius, because the takeoff cylinder is not touched (ADR 0002). Stated
-    # once, here, as the circle the solver is handed — the solver has no rule
+    # once, here, as the circle the solver is handed; the solver has no rule
     # about its first circle, and ProjectionCorrection puts a zero-radius
     # solution back on the centre.
     x, y, _ = circles[0]
@@ -256,7 +256,7 @@ def calculate_iteratively_refined_route(
         num_iterations (Optional[int]): Maximum number of alternating sweeps.
         earth_model: The earth to measure on (``EarthModel`` member, its
             string value, or None for WGS84). The whole route's, not any one
-            turnpoint's — ``MeasuredTask.from_task`` passes the task's.
+            turnpoint's (``MeasuredTask.from_task`` passes the task's).
 
     Returns:
         OptimizedRoute: The route points, its per-leg distances, and the earth
@@ -281,8 +281,8 @@ def calculate_iteratively_refined_route(
     # the bounding box of the *turnpoints*; the second re-centres on the
     # bounding box of the corrected path the first produced, and that centre
     # is the taskAreaCentre the spec says to keep. The corrected path is a
-    # tighter box than the turnpoint centers — its points sit on cylinder
-    # boundaries, not at their middles — so the two differ whenever a large
+    # tighter box than the turnpoint centers (its points sit on cylinder
+    # boundaries, not at their middles), so the two differ whenever a large
     # cylinder pulls the turnpoint box wider than the route ever goes.
     plane = LocalPlane.around([tp.center for tp in turnpoints], earth_model)
     route = _corrected_path(turnpoints, plane, max_sweeps)
@@ -305,7 +305,7 @@ def optimized_distance(
 
     This finds the shortest route starting at the takeoff center and touching
     every turnpoint cylinder (and goal line) in order, per FAI Sporting Code
-    S7F §7, using the Ding–Xie–Jiang alternating optimization.
+    S7F §7, using the Ding-Xie-Jiang alternating optimization.
 
     Args:
         turnpoints: The task turnpoints.

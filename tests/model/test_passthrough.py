@@ -136,7 +136,7 @@ class TestWritePassthrough:
         "A key the model already wrote wins" only protects keys that are
         *there*. An empty extensions list writes nothing, so an
         ``unknown[ext_key]`` used to sail through ``setdefault`` and land in
-        the output as the extensions field — a value of any shape occupying a
+        the output as the extensions field: a value of any shape occupying a
         key the spec defines as a list.
         """
         result: dict = {}

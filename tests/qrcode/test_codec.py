@@ -87,7 +87,7 @@ def test_qr_code_image_round_trips(reference, tmp_path):
 def _normalized(qr_string: str):
     """Return a QR payload as JSON with its strings in Unicode NFC.
 
-    Task names carry accents, and a decoder may hand them back decomposed —
+    Task names carry accents, and a decoder may hand them back decomposed:
     a difference in the encoding of the same text, not in the task.
     """
     payload = json.loads(qr_string[len("XCTSK:") :])

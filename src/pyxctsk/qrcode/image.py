@@ -1,7 +1,7 @@
 """QR code images: rendering a payload as one, and reading payloads back out.
 
 Both directions live here, behind one flag, because they are one optional
-feature — the ``qr`` extra — and one question for a caller: can this install
+feature (the ``qr`` extra) and one question for a caller: can this install
 handle QR *images*? The strings themselves (``XCTSK:``/``XCTSKZ:``) need none of
 this. Decoding lives here, behind the same flag as rendering.
 """

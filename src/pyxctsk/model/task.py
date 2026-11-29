@@ -1,20 +1,20 @@
 """XCTrack's task, ``Task``, and its serialization to and from the full JSON format.
 
-``Task`` is a plain dataclass built from the parts defined in ``task_parts`` —
-``Turnpoint``, ``Waypoint``, ``Takeoff``, ``SSS`` and ``Goal`` — which are
+``Task`` is a plain dataclass built from the parts defined in ``task_parts``
+(``Turnpoint``, ``Waypoint``, ``Takeoff``, ``SSS`` and ``Goal``), which are
 re-exported here for callers. It is not frozen, it does not validate on
-construction, and **nothing derived is stored on it** — including the goal's
+construction, and **nothing derived is stored on it**, including the goal's
 default, which is :attr:`Task.effective_goal` rather than something
 ``__post_init__`` writes back onto :attr:`Task.goal`. A task therefore
 serializes to what it was read from, with no key invented along the way.
 
 Neighbouring modules hold what this one deliberately does not:
-  - ``task_parts`` — the dataclasses and field tables of a task's parts
-  - ``enums`` — the constrained values (``TaskType``, ``TurnpointType``, …),
+  - ``task_parts``: the dataclasses and field tables of a task's parts
+  - ``enums``: the constrained values (``TaskType``, ``TurnpointType``, …),
     re-exported here for callers
-  - ``validation`` — the spec's structural rules, reached via ``Task.validate()``
-  - ``qrcode.conversion`` — the mapping to and from the compact QR format
-  - ``time_of_day`` — ``TimeOfDay``, shared with the QR models
+  - ``validation``: the spec's structural rules, reached via ``Task.validate()``
+  - ``qrcode.conversion``: the mapping to and from the compact QR format
+  - ``time_of_day``: ``TimeOfDay``, shared with the QR models
 """
 
 from dataclasses import dataclass, field, replace
@@ -75,7 +75,7 @@ class Task:
             version; their order defines the order of turnpoint extensions.
         unknown (dict): Keys the spec does not define, preserved verbatim so a
             round-trip does not silently discard them. Producers do put data
-            outside the spec's ``extensions`` mechanism — one writes the
+            outside the spec's ``extensions`` mechanism: one writes the
             elevated goal altitude as a root ``{"o": {"v": 2, "fa": 1220}}``.
             Nothing here is interpreted: the value is carried, not understood,
             and in particular is never mapped onto a spec field, since a
@@ -105,8 +105,8 @@ class Task:
         A task with at least one turnpoint always has a goal, and that goal
         always has a type: an absent goal is a ``CYLINDER`` one, and a goal
         with an unspecified type is a ``CYLINDER`` goal. With no turnpoints
-        there is nothing to be a goal, and this is ``self.goal`` — typically
-        None.
+        there is nothing to be a goal, and this is ``self.goal`` (typically
+        None).
 
         **Derived, not stored.** Writing this back onto :attr:`goal` would make
         it part of the object and therefore part of the output: a task file
@@ -114,15 +114,15 @@ class Task:
         ``{"goal": {"type": "CYLINDER"}}``. Nothing derived is stored on these
         dataclasses, so that what arrives is what leaves.
 
-        Ask for this wherever the *flown* goal is meant — the cylinders and the
-        goal line. Read :attr:`goal` where what the file said is meant, which
+        Ask for this wherever the *flown* goal is meant (the cylinders and the
+        goal line). Read :attr:`goal` where what the file said is meant, which
         is :mod:`~pyxctsk.model.validation`'s whole job and the QR conversion's
         too: it writes no ``g`` object for a task that never spelled one out.
 
         Returns:
             The goal with defaults applied, or None for a task with no
             turnpoints and no goal. Never the caller's own object once a
-            default has been applied — a copy is returned instead.
+            default has been applied; a copy is returned instead.
         """
         if not self.turnpoints:
             return self.goal
@@ -200,7 +200,7 @@ class Task:
         module level here would make the two packages a circular import. This
         method is the only place the model reaches into the QR format at all,
         which is what lets everything else in :mod:`pyxctsk.model` stay
-        independent of it — a property ``tests/test_layering.py`` enforces.
+        independent of it, a property ``tests/test_layering.py`` enforces.
 
         Returns:
             QRCodeTask: QRCodeTask object created from this task.
@@ -213,7 +213,7 @@ class Task:
         """Check the task against the spec's structural rules.
 
         The rules themselves live in :mod:`pyxctsk.model.validation`; this is the
-        entry point onto them. Validation is a report, not a gate — parsing
+        entry point onto them. Validation is a report, not a gate: parsing
         accepts structurally invalid tasks so they can still be inspected and
         converted. Pass ``strict=True`` to :func:`pyxctsk.parse_task` to turn
         violations into a
@@ -233,17 +233,17 @@ class Task:
         Reports what the file says, which is the model's job: an elevated goal
         "implicitly also serves as the End of Speed Section" (FAI S7F 2026
         §6.2.3.2), but resolving that contradiction is
-        :mod:`~pyxctsk.model.validation`'s — it reports
+        :mod:`~pyxctsk.model.validation`'s job: it reports
         ``ELEVATED_GOAL_IS_NOT_ESS`` and leaves this answering the annotation.
 
         This asks the last turnpoint what it is, with neither a search for the
         first ESS turnpoint nor a comparison by value: ``Turnpoint`` is a plain
         dataclass, so a task that legitimately flies the same turnpoint twice
-        could match the wrong occurrence — the hazard
+        could match the wrong occurrence, the hazard
         :attr:`~pyxctsk.export.common.TaskDrawing.features` avoids by comparing
         identity.
 
-        Note this is *not* "does the task have a speed section" — that is
+        Note this is *not* "does the task have a speed section": that is
         :func:`~pyxctsk.distance.speed_section.speed_section_indices`, which
         also weighs the task type, and which lives in ``distance/`` because
         ``model/`` may not depend on it.

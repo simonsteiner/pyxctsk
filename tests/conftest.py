@@ -1,7 +1,7 @@
 """Fixtures shared across the suite.
 
 Almost everything the suite needs from the reference corpus it now asks
-``tests/corpus.py`` for directly — one discovery, one pairing rule, one sort
+``tests/corpus.py`` for directly: one discovery, one pairing rule, one sort
 order. What is left here is the one fixture that has to *search* the corpus
 rather than name a task in it.
 

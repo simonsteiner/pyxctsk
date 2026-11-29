@@ -4,8 +4,8 @@ Date: 2026-07-07 · Status: Accepted
 
 ## Context
 
-After the algorithm swap (ADR 0001), the beam-search tuning surface — `angle_step`
-(perimeter sampling resolution) and `beam_width` (DP candidates per stage) — no longer
+After the algorithm swap (ADR 0001), the beam-search tuning surface (`angle_step`,
+perimeter sampling resolution, and `beam_width`, DP candidates per stage) no longer
 influenced anything. The first cut of PR #8 kept these parameters as documented no-ops to
 avoid breaking callers. Silent no-ops are a trap, though: callers believe they are tuning
 precision/performance while the values are ignored, and the parameters have to be
@@ -25,7 +25,7 @@ Remove the dead surface in one breaking change (repo owner's call), documented i
 - `get_optimization_config`, `DEFAULT_BEAM_WIDTH`, `DEFAULT_ANGLE_STEP`
   (`optimization_config.py` now holds only `CONVERGENCE_EPSILON_M` and
   `DEFAULT_NUM_ITERATIONS`, re-exported via `pyxctsk.distance`).
-- `TaskTurnpoint.perimeter_points` — its last consumer (SSS entry sampling) was replaced
+- `TaskTurnpoint.perimeter_points`: its last consumer (SSS entry sampling) was replaced
   by the exact `optimal_point`; visualization draws cylinder outlines itself in
   `visualization_common.py`.
 
@@ -35,7 +35,7 @@ meaning again; precision is governed by the spec's ε = 0.1 m, not by a sampling
 ## Consequences
 
 - Library consumers passing the removed keyword arguments get an immediate `TypeError`
-  instead of silently ignored tuning — the failure mode is loud and easy to fix (delete
+  instead of silently ignored tuning; the failure mode is loud and easy to fix (delete
   the argument).
 - Tests that parametrized over `angle_step` were replaced by a determinism test: with an
   exact optimizer, repeated runs must return identical results.

@@ -3,7 +3,7 @@
 # Release helper for pyxctsk.
 #
 # Runs the verification gate on an up-to-date main, then has
-# scripts/prepare_release.sh — the release sequence release.yml runs too —
+# scripts/prepare_release.sh (the release sequence release.yml runs too)
 # roll the CHANGELOG, set the version, commit and tag. After an explicit
 # confirmation it pushes main and the tag atomically. Pushing the tag triggers
 # the Publish workflow, which runs the test gate and uploads to PyPI.

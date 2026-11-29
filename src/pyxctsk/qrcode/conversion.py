@@ -2,10 +2,10 @@
 
 ``Task`` and ``QRCodeTask`` describe the same thing in two shapes: the full
 JSON format the spec calls "the task file", and the compact QR encoding. Neither
-should have to know about the other, so the mapping between them lives here —
+should have to know about the other, so the mapping between them lives here,
 the one module that imports both.
 
-Both models hold the same enums — ``TurnpointType``, ``GoalType`` and the rest.
+Both models hold the same enums (``TurnpointType``, ``GoalType`` and the rest).
 The QR format's integers are a spelling, and live in its field tables as
 :func:`~pyxctsk.model.shape.wire_int_codec` codecs, so this module carries no
 enum translation tables and a new ``TurnpointType`` member cannot silently
@@ -20,7 +20,7 @@ defines.
 
 Only the four shapes with a counterpart carry them: ``Task``, ``Turnpoint``,
 ``SSS`` and ``Goal``. A ``Waypoint``'s unknown keys stay in the full format,
-because the QR format has no waypoint object to put them in — it flattens the
+because the QR format has no waypoint object to put them in; it flattens the
 waypoint into its turnpoint, and merging the two dicts would leave nothing to
 split them back apart by. ``Takeoff`` is the same story: root ``to`` and ``tc``
 in the QR format, no object of its own.
@@ -84,7 +84,7 @@ def task_to_qr_code_task(task: Task) -> QRCodeTask:
     # ``task.goal``, not ``effective_goal``: a task whose goal was never
     # spelled out is written without a ``g`` object, so the payload says what
     # the file said. Both formats read an absent goal as a CYLINDER one, so
-    # nothing is lost, and the alternative — writing the default out — is the
+    # nothing is lost, and the alternative (writing the default out) is the
     # invention this module exists not to make.
     goal = task.goal
     qr_goal = None

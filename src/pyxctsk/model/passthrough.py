@@ -3,19 +3,19 @@
 Both task formats carry data pyxctsk does not interpret, and both must hand it
 back unchanged:
 
-- **extensions** — the spec's manufacturer mechanism. An opaque list of dicts
+- **extensions**: the spec's manufacturer mechanism. An opaque list of dicts
   under ``extensions`` in the full JSON format and ``x`` in the QR one.
-- **unknown keys** — anything else the spec does not define. Real producers do
+- **unknown keys**: anything else the spec does not define. Real producers do
   put data outside the ``extensions`` mechanism (SeeYou Navigator writes an
   elevated goal altitude as a root ``{"o": {"v": 2, "fa": 1220}}``), and
   dropping it would silently lose data on a round-trip.
 
 Nothing here is interpreted: values are carried, not understood, and are never
-mapped onto a spec field — a look-alike key need not share the spec's units.
+mapped onto a spec field, since a look-alike key need not share the spec's units.
 
 Every serializable shape declares a ``KNOWN_KEYS`` allow-list of the keys it
 reads itself; everything outside it is unknown. That includes the nested
-objects — a waypoint, an sss, a goal — which the spec gives no extensions list:
+objects (a waypoint, an sss, a goal), which the spec gives no extensions list:
 they pass ``ext_key=None`` and use the unknown-key half of the rule alone. A
 shape without one drops whatever it does not understand, which is the loss this
 module exists to prevent.
@@ -41,8 +41,8 @@ def read_passthrough(
         data: The parsed object for one model.
         known_keys: The keys that model reads itself, including ``ext_key``.
         ext_key: ``EXTENSIONS_KEY``, ``QR_EXTENSIONS_KEY``, or None for a shape
-            the spec gives no extensions list — the nested objects, which
-            still need the unknown-key half of the rule.
+            the spec gives no extensions list (the nested objects, which
+            still need the unknown-key half of the rule).
 
     Returns:
         Tuple of (extensions, unknown). Both are fresh containers, so mutating
@@ -59,7 +59,7 @@ def strip_foreign_keys(
 ) -> dict[str, Any]:
     """Drop the unknown keys a shape in another format has already claimed.
 
-    An unknown key means nothing on its own — only "a key the format it arrived
+    An unknown key means nothing on its own, only "a key the format it arrived
     in does not define". Carried across the seam between the full JSON format
     and the compact QR one it keeps its spelling but changes namespace, so a
     key the *target* shape defines lands in a slot that already means something
@@ -107,7 +107,7 @@ def write_passthrough(
     ``ext_key`` is excluded outright rather than left to that rule, because the
     rule only protects keys already in ``result``: with an empty extensions
     list nothing is written, and an ``unknown[ext_key]`` would then land in the
-    output as the extensions field — carrying a value of any shape into a key
+    output as the extensions field, carrying a value of any shape into a key
     the spec says is a list.
 
     Args:
@@ -115,8 +115,8 @@ def write_passthrough(
         extensions: The model's opaque extensions list.
         unknown: The model's carried-through unknown keys.
         ext_key: ``EXTENSIONS_KEY``, ``QR_EXTENSIONS_KEY``, or None for a shape
-            with no extensions list — nothing is then reserved, and there is
-            nowhere to write extensions, which such a shape never has.
+            with no extensions list (nothing is then reserved, and there is
+            nowhere to write extensions, which such a shape never has).
     """
     if ext_key is not None and extensions:
         result[ext_key] = extensions

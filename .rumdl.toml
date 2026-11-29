@@ -1,5 +1,5 @@
-# Ref: https://rumdl.dev/ — the Markdown linter lefthook, CI and the VS Code
-# extension (rvben.rumdl) all read this file.
+# Ref: https://rumdl.dev/ (the Markdown linter lefthook, CI and the VS Code
+# extension (rvben.rumdl) all read this file).
 
 [global]
 # MD013: the docs keep a paragraph, table row or link on one line.

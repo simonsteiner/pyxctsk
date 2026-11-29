@@ -1,10 +1,10 @@
-"""Writing a task out — the counterpart to `parse_task`, and its table.
+"""Writing a task out: the counterpart to `parse_task`, and its table.
 
 Reading was one deep module and writing was five spellings with no module: the
 mapping *format name → renderer* lived only in an `if/elif` chain inside
 `cli.py`, with no `else`, so an unmatched format wrote nothing and exited 0.
-The second consumer, `scripts/task_viewer`, re-derived it — including the
-six-line PNG incantation and its own media types — which is what made the seam
+The second consumer, `scripts/task_viewer`, re-derived it (including the
+six-line PNG incantation and its own media types), which is what made the seam
 real rather than hypothetical.
 """
 
@@ -74,7 +74,7 @@ class TestTheTableIsTheOnlyStatementOfTheFormats:
         """S6: the README, CLAUDE.md and `cli.py` each listed four, not five.
 
         `geojson` was in the table and in `--help` and in none of the prose.
-        The README is the list a user reads, so it stays — held to the table.
+        The README is the list a user reads, so it stays, held to the table.
         """
         readme = (TESTS_DIR.parent / "README.md").read_text(encoding="utf-8")
         (listed,) = re.findall(r"`--format \[([^\]]*)\]`", readme)

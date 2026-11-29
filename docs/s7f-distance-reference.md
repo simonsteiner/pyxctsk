@@ -27,7 +27,7 @@ the two headline ones, and it is not about anybody's optimizer.
 
 ---
 
-## Finding 1 — S7F defines one of the two published numbers, and not the other
+## Finding 1: S7F defines one of the two published numbers, and not the other
 
 §7.2 is the whole of what the Sporting Code says a task's distance is:
 
@@ -36,9 +36,9 @@ the two headline ones, and it is not about anybody's optimizer.
 > ESS, minus the distance of the pre-start portion."*
 
 Both are given as formulas, built on an algorithm chain the code specifies in unusual
-detail — a localized Transverse Mercator projection with a fixed scale factor (§7.1.2),
-the Ding–Xie–Jiang "touring n circles" path finder at ε = 0.1 m (§7.1.3), Karney/Thomas/
-Vincenty geodesics (§7.1.4–7.1.5), a two-pass task-area centre (§7.1.6) and a projection
+detail: a localized Transverse Mercator projection with a fixed scale factor (§7.1.2),
+the Ding-Xie-Jiang "touring n circles" path finder at ε = 0.1 m (§7.1.3), Karney/Thomas/
+Vincenty geodesics (§7.1.4-7.1.5), a two-pass task-area centre (§7.1.6) and a projection
 correction back onto the control-zone boundaries (§7.1.7). Two implementations that
 follow it should agree to within millimetres.
 
@@ -60,14 +60,14 @@ one. Further defensible variations exist and are not tabulated here: measuring o
 sphere rather than the WGS84 ellipsoid, and whether consecutive duplicate turnpoints
 contribute a leg.
 
-pyxctsk implements the first reading — every centre, launch to goal, geodesic on the
+pyxctsk implements the first reading: every centre, launch to goal, geodesic on the
 task's declared earth model, with consecutive duplicate turnpoints contributing their
 (zero-length) leg like any other. On the 22 reference tasks that carry a published value
 it agrees to within **49 m**, which is inside the 0.1 km display rounding. That agreement
 is by convention, not by specification, and it is exactly the kind of agreement that
 breaks silently when a new vendor arrives.
 
-The reading is now stated in one place — [`src/pyxctsk/distance/center_distance.py`](../src/pyxctsk/distance/center_distance.py) — and
+The reading is now stated in one place ([`src/pyxctsk/distance/center_distance.py`](../src/pyxctsk/distance/center_distance.py)), and
 the alternatives are kept beside it and reported by `pyxctsk distances`, for exactly one
 purpose: **if your board disagrees with ours, you can tell in one command whether the
 cause is a different reading or a different bug.**
@@ -79,7 +79,7 @@ discover the disagreement on a task board.
 
 ---
 
-## Finding 2 — on the optimized distance, the remaining disagreement is concentrated in giant cylinders
+## Finding 2: on the optimized distance, the remaining disagreement is concentrated in giant cylinders
 
 pyxctsk's optimized distance against the published values of the 22 reference tasks. The
 published values are XCTrack's displayed figures, rounded to 0.1 km, so every row carries
@@ -119,11 +119,11 @@ published values are XCTrack's displayed figures, rounded to 0.1 km, so every ro
   elsewhere.
 
 **Where pyxctsk is lower, we can prove the published number is not the optimum.** Every
-point of a pyxctsk route sits on its cylinder boundary, in order — that is asserted for
+point of a pyxctsk route sits on its cylinder boundary, in order; that is asserted for
 all 24 tasks by `TestRouteOptimizerConformance::test_every_route_point_touches_its_cylinder`
 in [`tests/conformance/test_s7f_conformance.py`](../tests/conformance/test_s7f_conformance.py). A shorter
 route that touches every control zone in order is, by §7.2, the task distance. On `pepi`,
-`nubu` and `lorili` the published figure is 0.7–0.9 km above a demonstrably feasible path.
+`nubu` and `lorili` the published figure is 0.7-0.9 km above a demonstrably feasible path.
 
 **Where pyxctsk is higher we make no such claim.** We hold the other implementation's
 number, not its route. It may have found something shorter, or it may be measuring legs
@@ -133,22 +133,22 @@ points.** Two implementations that publish their crossing coordinates can settle
 disagreement in one diff.
 
 The earlier round of this work implemented and ruled out five hypotheses that might have
-explained the deviations as a convention difference rather than an optimizer difference —
+explained the deviations as a convention difference rather than an optimizer difference:
 route starting on the takeoff boundary, ending at the goal centre, FAI-sphere distances,
 haversine leg summation, and flat-earth per-leg approximation. None explains them
 coherently; the table in the 2026-07-07 document records what each did.
 
 ---
 
-## Finding 3 — a local optimum is easy to mistake for the shortest path
+## Finding 3: a local optimum is easy to mistake for the shortest path
 
 This one is about our own implementation, and is offered because it is a trap any
 S7F implementation can fall into.
 
-§7.1.3 tells you to use Ding–Xie–Jiang, which alternately fixes odd- and even-indexed
+§7.1.3 tells you to use Ding-Xie-Jiang, which alternately fixes odd- and even-indexed
 route points and re-solves each against its neighbours. The method converges to a *local*
 optimum, and which one it reaches depends entirely on where the points start. The obvious
-initialization — every point at its cylinder's centre — is a place that, for any non-zero
+initialization (every point at its cylinder's centre) is a place that, for any non-zero
 radius, can never be an answer.
 
 On `task_bevo` that cost 98.6 m: the shipped route was that much longer than an equally
@@ -157,8 +157,8 @@ the projection happened to be centred. Sweeping the projection centre over a gri
 the shorter route; the convergence threshold was not the problem, and tightening ε from
 0.1 m to 1e-9 did not close it.
 
-pyxctsk now runs the sweep from three deterministic starting configurations — the centres,
-and chains built forward and backward along the boundaries — and keeps the shortest.
+pyxctsk now runs the sweep from three deterministic starting configurations (the centres,
+and chains built forward and backward along the boundaries) and keeps the shortest.
 Measured over the corpus against 49 projection centres, the worst route a shifted plane
 can find that the shipped one misses fell from **98.6 m to 10 mm**.
 
@@ -176,17 +176,17 @@ So that disagreements can be attributed rather than guessed at.
 | --- | --- | --- |
 | §4.1, §4.2 geodesics on the WGS84 ellipsoid | ✅ | Karney (2013) via `pyproj` |
 | §7.1.2 LTM projection, k₀ = 0.99994 (latitude-dependent above 55°) | ✅ | |
-| §7.1.3 Ding–Xie–Jiang path finder, ε = 0.1 m | ✅ | plus multi-start, see Finding 3 |
+| §7.1.3 Ding-Xie-Jiang path finder, ε = 0.1 m | ✅ | plus multi-start, see Finding 3 |
 | §7.1.6 task-area centre: bounding box, two passes, antimeridian-aware | ✅ | |
 | §7.1.7 projection correction onto the control-zone boundaries | ✅ | |
 | §7.2 task distance | ✅ | route to the goal boundary; equal to the code's "centre minus radius" formulation to 1.1 mm across the corpus |
 | §7.2 speed section distance | ✅ | a *separate* `taskToESS` optimization, not a prefix of the task route |
 | §6.2.3.1 goal line, oriented from the optimized route point | ✅ | the 2025 change; the 2024 rule is still selectable |
-| §6.2.3.2 elevated goal, 0–1000 m, implicitly the ESS | ✅ | validated, not silently accepted |
+| §6.2.3.2 elevated goal, 0-1000 m, implicitly the ESS | ✅ | validated, not silently accepted |
 | §6.2.1 control-zone altitude limits | ❌ | XCTrack's task format has no keys for them |
 | §6.2.2 general line control zones | ❌ | same; only the goal line exists in the format |
-| §8, §9 tracklog evaluation; §10–16 scoring | ❌ | out of scope — pyxctsk reads no tracklogs and awards no points |
-| "distance through centres" | ⚠️ | **S7F does not define it.** One stated convention, with the alternatives kept for diagnosis — `distance/center_distance.py` |
+| §8, §9 tracklog evaluation; §10-16 scoring | ❌ | out of scope: pyxctsk reads no tracklogs and awards no points |
+| "distance through centres" | ⚠️ | **S7F does not define it.** One stated convention, with the alternatives kept for diagnosis (`distance/center_distance.py`) |
 
 Two deliberate divergences worth naming:
 
@@ -196,7 +196,7 @@ Two deliberate divergences worth naming:
   not rejected, because the field is valid in the format being read.
 - **Goal-line orientation.** S7F 2025 changed §6.2.3.1 from the previous turnpoint's
   *centre* to the *optimized route point*. pyxctsk defaults to the current rule. On one
-  reference task the two differ by 152° — the goal there sits inside the preceding 3 km
+  reference task the two differ by 152°: the goal there sits inside the preceding 3 km
   ESS cylinder, so the route arrives from the opposite side to the one the centre
   suggests. Any implementation still on the 2024 rule will draw that control zone facing
   away from the approach.
@@ -238,7 +238,7 @@ version, the S7F edition, the earth model, every reading of the centre distance,
 **the optimized crossing point for every turnpoint**. Reads stdin, writes with `-o`, so a
 whole corpus goes through it in a loop.
 
-From Python, if you prefer — the same report the CLI renders, as a value ([`distance/report.py`](../src/pyxctsk/distance/report.py)):
+From Python, if you prefer, the same report the CLI renders is available as a value ([`distance/report.py`](../src/pyxctsk/distance/report.py)):
 
 ```python
 from pyxctsk import DistanceReport, load_task
@@ -246,14 +246,14 @@ from pyxctsk import DistanceReport, load_task
 report = DistanceReport.from_task(load_task("your-task.xctsk"))
 
 print(report.task_distance_m)           # S7F §7.2 task distance, metres
-print(report.speed_section_distance_m)  # S7F §7.2 speed section — None if no SSS/ESS pair
+print(report.speed_section_distance_m)  # S7F §7.2 speed section; None if no SSS/ESS pair
 print(report.center_distance_m)         # the convention S7F does not define
 print(report.as_dict())                 # everything above, plus the route points
 print(report.as_text())                 # what --format text prints
 ```
 
 `speed_section_distance_m` is `None` rather than a number when the task has no
-SSS/ESS pair, so check it before dividing — two of the 24 corpus tasks (the waypoint
+SSS/ESS pair, so check it before dividing; two of the 24 corpus tasks (the waypoint
 routes) have none.
 
 The corpus is 24 real competition tasks in

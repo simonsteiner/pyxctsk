@@ -36,7 +36,8 @@ uv run pytest tests/distance -q                    # one test package
 
 [lefthook](https://github.com/evilmartians/lefthook) runs
 [ruff](https://docs.astral.sh/ruff/) (lint + format), mypy,
-[rumdl](https://rumdl.dev/) (Markdown lint + fix) and cspell on commit:
+[rumdl](https://rumdl.dev/) (Markdown lint + fix), cspell, the 5,000-token
+file budget (`file-tokens`) and the em/en dash check (`dashes`) on commit:
 
 ```bash
 # Install the git hooks (one-time)

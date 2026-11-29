@@ -1,4 +1,4 @@
-"""The "distance through centres" a task board publishes — a convention, not a rule.
+"""The "distance through centres" a task board publishes: a convention, not a rule.
 
 **FAI Sporting Code S7F 2026 does not define this number.** §7.2 defines exactly
 two task distances, the optimized one and the speed section's, and neither is
@@ -9,7 +9,7 @@ goal-line construction. Task boards nonetheless print it beside the optimized
 distance, which means every implementation has invented its own reading.
 
 The readings are far apart. On the reference corpus's widest case,
-``task_pepi`` — whose *optimized* distance is 92 km — three defensible answers
+``task_pepi`` (whose *optimized* distance is 92 km), three defensible answers
 sit **39.9 km** from each other:
 
 ===================================  ========
@@ -22,8 +22,8 @@ sit **39.9 km** from each other:
 common one: every turnpoint centre from launch to goal, measured geodesically on
 the task's declared earth model, with consecutive duplicate turnpoints
 contributing their (zero-length) leg like any other. It is the reading that
-matches the published values of all 22 reference tasks to within 49 m — inside
-the 0.1 km these boards round to — so it is very likely what the widely used
+matches the published values of all 22 reference tasks to within 49 m (inside
+the 0.1 km these boards round to), so it is very likely what the widely used
 implementations already do. That agreement rests on nothing but coincidence of
 convention, which is why stating it is worth doing.
 
@@ -32,7 +32,7 @@ find out in one call whether the cause is a different reading or a different
 bug. See ``docs/s7f-distance-reference.md``.
 
 Two further variations are *not* offered as readings, because the task already
-answers them. The earth model is whatever the task declares (ADR 0003) — on the
+answers them. The earth model is whatever the task declares (ADR 0003); on the
 FAI sphere none of these are S7F distances at all, since §4.2 admits the WGS84
 ellipsoid alone. And whether a leg is measured on the ellipsoid or a sphere is a
 property of that choice, not a separate convention.
@@ -58,7 +58,7 @@ class CenterDistanceReading(str, Enum):
         LAUNCH_TO_GOAL (str): Every turnpoint centre, launch through goal. The
             naive polyline, and :data:`PROPOSED_READING`.
         LAUNCH_TO_GOAL_BOUNDARY (str): The same, less the goal's *effective*
-            radius, so the number ends where the optimized distance ends — on
+            radius, so the number ends where the optimized distance ends: on
             the goal cylinder's boundary rather than at its centre. Defensible
             on the grounds that the two published numbers should measure to the
             same place. Effective, because a LINE goal is a zero-radius point
@@ -68,7 +68,7 @@ class CenterDistanceReading(str, Enum):
             whole half-line short on a wide one.
         START_TO_GOAL (str): From the SSS centre rather than from launch,
             excluding the pre-start leg the way §7.2's speed section distance
-            does. Undefined — and so None — for a task with no SSS.
+            does. Undefined (and so None) for a task with no SSS.
     """
 
     LAUNCH_TO_GOAL = "LAUNCH_TO_GOAL"
@@ -86,7 +86,7 @@ def distance_through_centers(
     """Sum the geodesic legs between consecutive turnpoint centers.
 
     The primitive, not the published number. **S7F defines no "distance through
-    centres"**, so which points to include and where to stop is a convention —
+    centres"**, so which points to include and where to stop is a convention;
     see :func:`center_distance` below, which owns that decision. A caller
     producing a figure for a task board wants ``center_distance(task)``; a
     caller who already knows exactly which turnpoints it means wants this.
@@ -105,8 +105,8 @@ def distance_through_centers(
 def _goal_radius(task: Task) -> float:
     """The radius the optimized route actually ends on, in metres.
 
-    A LINE goal is a zero-radius point to the optimizer — the line is centred
-    on the goal, so its optimal crossing is the goal centre — which
+    A LINE goal is a zero-radius point to the optimizer (the line is centred
+    on the goal, so its optimal crossing is the goal centre), which
     ``task_to_turnpoints`` alone states. Reading it from there is what keeps
     this reading measuring to the same place the optimized distance does.
 
@@ -147,7 +147,7 @@ def center_distance(
     # read across, though the number is the same: that is the report's
     # *refusal*, checked before the report ever asks this, while this function
     # is public and answers any task, so too short a task is a reading that
-    # does not apply — None, the "n/a" ``center_distance_readings()`` reports —
+    # does not apply (None, the "n/a" ``center_distance_readings()`` reports),
     # not an error. The START_TO_GOAL slice below asks the same question of a
     # shorter list. (``report`` imports this module, so reading its constant
     # would also be a cycle.)
@@ -184,8 +184,8 @@ def cumulative_center_m(task: Task) -> list[float]:
     """Distance through centres to each turnpoint, in metres.
 
     One entry per turnpoint, starting at 0.0, so the last is
-    ``center_distance(task)`` under :data:`PROPOSED_READING` — which it must
-    be, being the prefix of exactly that polyline — to the last bit on Python
+    ``center_distance(task)`` under :data:`PROPOSED_READING` (which it must
+    be, being the prefix of exactly that polyline) to the last bit on Python
     3.11 and within rounding from 3.12 (see
     :func:`~pyxctsk.distance.earth.geodesic_legs`). It lives here rather than
     beside the table that displays it because the convention is this module's:

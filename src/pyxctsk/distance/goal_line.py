@@ -7,7 +7,7 @@ KML generation, distance calculation) go through, so the goal-line rules live
 in exactly one place.
 
 :meth:`GoalLine.from_task` is the only answer to *"does this task have a goal
-line?"*, and everything else derives from it — including which turnpoints a
+line?"*, and everything else derives from it, including which turnpoints a
 writer should draw, since the goal line's presence is the whole reason to drop
 the last one. Asking that question a second way is how the two answers came to
 disagree: a LINE goal whose previous turnpoint sits at the same coordinates has
@@ -18,12 +18,12 @@ turnpoint anyway and the goal vanished from the output entirely.
 one thing this module makes a parameter: :class:`GoalLineOrientation` picks
 between the 2025-and-later rule (perpendicular to the *optimized route point*
 on the last control zone before goal) and the 2024 one (perpendicular to that
-turnpoint's *centre*). Everything else — the length, the perpendicular, the
-semicircle behind it — is identical in both editions and is not configurable.
+turnpoint's *centre*). Everything else (the length, the perpendicular, the
+semicircle behind it) is identical in both editions and is not configurable.
 
 Orientation is where this module gained a dependency on the optimizer: under
 the current rule a goal line cannot be derived from the task alone. That is why
-:meth:`GoalLine.from_measured_task` is the primary constructor — a caller
+:meth:`GoalLine.from_measured_task` is the primary constructor: a caller
 holding a :class:`~pyxctsk.distance.MeasuredTask` passes it rather than paying
 for a second optimization, and cannot pass a route belonging to a *different*
 task, which the optional ``route`` argument this replaced could not prevent.
@@ -32,8 +32,8 @@ the 2024 orientation it still optimizes nothing at all.
 
 Everything else here is :class:`GoalLine`'s own implementation. Callers use the
 object: ``length``, ``approach_azimuth()``, ``endpoints()`` and
-``control_zone()``. There is deliberately no tuple-shaped accessor beside them
-— a positional 4-tuple would invite the writers to unpack it, and the endpoint
+``control_zone()``. There is deliberately no tuple-shaped accessor beside them:
+a positional 4-tuple would invite the writers to unpack it, and the endpoint
 math takes points rather than six positional floats.
 """
 
@@ -62,7 +62,7 @@ class GoalLineOrientation(str, Enum):
     *"Orientation of Goal Line: Follow optimized route, instead of turnpoint
     centres"*. Both readings are kept because they answer different questions:
     one is the current scoring code, the other is what a task drawn before
-    2025 — and, as far as we know, what XCTrack itself — shows.
+    2025 (and, as far as we know, what XCTrack itself) shows.
 
     Attributes:
         OPTIMIZED_ROUTE (str): S7F 2025 and later. The approach comes from the
@@ -109,7 +109,7 @@ def _last_distinct_point(
 
     A goal line needs an approach direction, and a candidate coincident with
     the goal gives none. Both orientation rules need this same walk-backwards
-    — one over turnpoint centers, one over optimized route points — so it is
+    (one over turnpoint centers, one over optimized route points), so it is
     written once over bare coordinates rather than twice over the objects
     that carry them.
 
@@ -141,7 +141,7 @@ def _semicircle_arc(
     """The control zone's boundary: 180° centred on the approach direction.
 
     A uniform sweep from ``forward_azimuth - 90`` to ``forward_azimuth + 90``,
-    which is the front half of the circle — the side a pilot crosses from.
+    which is the front half of the circle, the side a pilot crosses from.
 
     Its one caller passes only the approach azimuth, for which a start, end
     and through azimuth would all reduce to this single step.
@@ -163,7 +163,7 @@ def _semicircle_arc(
 
 @dataclass(frozen=True)
 class GoalLine:
-    """A task's goal line — the single source of goal-line geometry.
+    """A task's goal line: the single source of goal-line geometry.
 
     A goal line is a finite segment centred on the goal (the last turnpoint),
     perpendicular to the final approach direction, with a semicircular control
@@ -173,7 +173,7 @@ class GoalLine:
 
     Attributes:
         center: (lat, lon) of the goal (last turnpoint).
-        approach_from: (lat, lon) of the point the line is oriented against —
+        approach_from: (lat, lon) of the point the line is oriented against:
             per :class:`GoalLineOrientation`, either the optimized route point
             on the last control zone before goal or that turnpoint's centre.
             The line is perpendicular to the direction from here to

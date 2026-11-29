@@ -216,7 +216,7 @@ class TestGenerateSemicircleArc:
 
 
 class TestGoalLinePresence:
-    """Whether a task has a goal line — the one question, asked once.
+    """Whether a task has a goal line: the one question, asked once.
 
     ``GoalLine.from_task`` used to be shadowed by ``should_skip_last_turnpoint``,
     which answered the same question with one clause fewer. The renderers asked
@@ -256,7 +256,7 @@ class TestGoalLinePresence:
         """A previous turnpoint at the goal's own coordinates gives no line.
 
         This is the case the two predicates disagreed on: there is no approach
-        azimuth to be perpendicular to, so no line can be drawn — and the goal
+        azimuth to be perpendicular to, so no line can be drawn, and the goal
         turnpoint must therefore stay in the rendered output. See
         ``tests/export/test_geojson.py`` for the writer-side regression.
         """
@@ -271,7 +271,7 @@ class TestGoalLineEarthModel:
 
     It used to be measured on a hardcoded WGS84 ellipsoid, so a task declaring
     the FAI sphere had its route and distances on the sphere while the goal line
-    and its control zone sat on the ellipsoid — two earth models in one
+    and its control zone sat on the ellipsoid: two earth models in one
     exported document.
     """
 
@@ -312,7 +312,7 @@ class TestGoalLineEarthModel:
         """A LINE goal is a point to the optimizer, so only its drawing can fail.
 
         Half of a 2 x 10^300 m line, walked from the goal, went round the earth
-        and stopped somewhere — two finite endpoints and a control zone that
+        and stopped somewhere, leaving two finite endpoints and a control zone that
         were nowhere near the line the task declares.
         """
         task = _line_goal_task(goal_radius=10**300)

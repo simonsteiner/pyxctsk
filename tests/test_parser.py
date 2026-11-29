@@ -1,7 +1,7 @@
 """The front door's format adapters, each asked its two questions on its own.
 
 `parser.py` has always said its adapters are "testable in isolation". Until the
-recognition question existed there was nothing to test in isolation — an
+recognition question existed there was nothing to test in isolation: an
 adapter could only be exercised through `parse_task`, and "not my format" was
 indistinguishable from "my format, malformed". These tests are what that claim
 was supposed to mean.
@@ -131,7 +131,7 @@ class TestTheKeySetsAreDerived:
         assert not (FULL_FORMAT_ONLY_KEYS & QR_FORMAT_ONLY_KEYS)
 
     def test_they_are_what_the_shapes_declare(self):
-        """Derived, not listed — the reason ``KNOWN_KEYS`` is derived too."""
+        """Derived, not listed: the reason ``KNOWN_KEYS`` is derived too."""
         from pyxctsk.model.task import TASK_SHAPE
         from pyxctsk.qrcode.task import QR_TASK_SHAPE, QR_WAYPOINTS_TASK_SHAPE
 

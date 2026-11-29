@@ -1,6 +1,6 @@
 """What a turnpoint is to the distance subsystem.
 
-:class:`TaskTurnpoint` — a centre and a cylinder radius — and
+:class:`TaskTurnpoint` (a centre and a cylinder radius) and
 :class:`TurnpointGeometry`, the seam the route optimizer depends on. Nothing
 else: what is *done* to a turnpoint lives with the module doing it.
 Projecting one into the plane and correcting a planar solution back onto its
@@ -51,12 +51,12 @@ class TaskTurnpoint:
     """A turnpoint as the distance subsystem sees it: a centre and a radius.
 
     A value: two turnpoints with the same centre and radius are equal. It
-    carries no earth model — that is the task's, and a route is measured on
-    one — so ``calculate_iteratively_refined_route`` takes it as an argument.
+    carries no earth model (that is the task's, and a route is measured on
+    one), so ``calculate_iteratively_refined_route`` takes it as an argument.
 
     Attributes:
         center: (lat, lon) in degrees.
-        radius: Cylinder radius in meters. A LINE goal is built with 0 here —
+        radius: Cylinder radius in meters. A LINE goal is built with 0 here;
             see ``task_to_turnpoints``, which owns that rule.
     """
 

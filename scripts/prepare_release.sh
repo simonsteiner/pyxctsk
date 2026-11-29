@@ -2,8 +2,8 @@
 #
 # Make the release commit and tag for pyxctsk, locally. Pushes nothing.
 #
-# The one release sequence, called by both ways of cutting a release —
-# scripts/release.sh and .github/workflows/release.yml — so a fix to it lands
+# The one release sequence, called by both ways of cutting a release
+# (scripts/release.sh and .github/workflows/release.yml), so a fix to it lands
 # once. Each caller keeps what is its own: the gate it runs first (verify.sh,
 # or ci.yml), the git identity it commits as, and whether and how it pushes.
 #
