@@ -46,9 +46,6 @@ uv run lefthook install
 # Run the pre-commit hooks against staged files
 uv run lefthook run pre-commit
 
-# Skip the hooks once in an emergency
-LEFTHOOK=0 git commit -m "..."
-
 # Or run the tools directly
 uv run ruff check --fix src/ tests/ scripts/
 uv run ruff format src/ tests/ scripts/
