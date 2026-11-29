@@ -4,12 +4,12 @@
 min_version: 2.0.5 # `args:` on script jobs
 
 remotes:
-  # The shared token-budget script. A tag, never a commit SHA. Bump `ref` to
-  # update; the next commit fetches it.
+  # The shared token-budget and dash scripts. A tag, never a commit SHA. Bump
+  # `ref` to update; the next commit fetches it.
   - git_url: https://github.com/simonsteiner/skills
-    ref: filetokens.v1.0.0
+    ref: hooks.v1.0.0
     configs:
-      - lefthook/file-tokens.yml
+      - lefthook/hooks.yml
 
 pre-commit:
   parallel: true
@@ -23,7 +23,7 @@ pre-commit:
     - name: file-tokens
       script: check-file-tokens.py
       runner: uv run python
-      args: --max-tokens 5000 {staged_files}
+      args: --max-tokens 5000 -- {staged_files}
       # Grows only at the top, and an entry is written in [Unreleased] without
       # reading the releases below it. One release's notes (v0.6.0, ~17k tokens)
       # would outgrow the budget even with the old releases moved out. A job
@@ -31,6 +31,16 @@ pre-commit:
       # in every PR, and the file is written by hand.
       exclude:
         - CHANGELOG.md
+    # No em or en dashes in the staged files: they read as machine-written. Same
+    # exemptions as file-tokens; a file that must hold them goes in `exclude:`.
+    # Through uv, like file-tokens: the project's Python, not python3 on PATH.
+    - name: dashes
+      script: check-dashes.py
+      runner: uv run python
+      args: -- {staged_files}
+      # Verbatim excerpts from the XCTrack and FAI S7F specifications.
+      exclude:
+        - scripts/goal_definition.txt
   commands:
     # One job, not two: under `parallel: true` lefthook ignores `priority`, and
     # two fixers rewriting the same files at once undo each other's fixes.
