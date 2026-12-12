@@ -59,6 +59,6 @@ Three things differ from both earlier copies, each on purpose:
   a task code is an `XContestError`.
 - The `pyxctsk` CLI has no upload or download command. Nothing asked for one,
   and it would make the CLI's error tuple and `--help` depend on an extra.
-- The successful answers in `tests/data/xcontest/` are written from the
-  service's API description, not recorded; only the 404 is a recording. Its
-  README says how to replace them.
+- `tests/data/xcontest/` holds recordings, made by uploading the corpus task
+  `task_bevo`. Two bodies, the QR code's SVG and the task page, are too
+  large to keep and are replaced by stand-ins; their README says which.

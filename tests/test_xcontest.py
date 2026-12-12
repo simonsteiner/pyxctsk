@@ -33,6 +33,11 @@ needs_the_extra = pytest.mark.skipif(
 
 BUSY = SavedResponse(503, body=b"busy")
 
+#: The code and hash the service gave the reference task ``task_bevo`` when it
+#: was uploaded to record ``tests/data/xcontest/``.
+CODE = "sobo"
+HASH = "a17df735a5b61b74"
+
 
 @pytest.fixture
 def service() -> Iterator[FakeTaskService]:
@@ -57,18 +62,18 @@ class TestDownloadingATask:
         saved = SavedResponse.load("download_full_format")
         service.answers(saved)
 
-        downloaded = client.download_task("bevo")
+        downloaded = client.download_task(CODE)
 
         assert downloaded.payload == saved.text
         assert [(r.method, r.path) for r in service.requests] == [
-            ("GET", "/api/xctsk/load/bevo")
+            ("GET", f"/api/xctsk/load/{CODE}")
         ]
 
     def test_it_parses_to_the_task(self, service, client):
         """What `parse` returns is the task the corpus holds under that code."""
         service.answers(SavedResponse.load("download_full_format"))
 
-        task = client.download_task("bevo").parse()
+        task = client.download_task(CODE).parse()
 
         assert task == reference_task("task_bevo").task
 
@@ -76,26 +81,26 @@ class TestDownloadingATask:
         """Who uploaded it, when, and the two names it goes by."""
         service.answers(SavedResponse.load("download_full_format"))
 
-        downloaded = client.download_task("bevo")
+        downloaded = client.download_task(CODE)
 
         assert downloaded.author == "pyxctsk tests"
-        assert downloaded.last_modified == "Mon, 23 Jun 2025 10:19:37 GMT"
-        assert downloaded.task_code == "bevo"
-        assert downloaded.task_hash == "aabbccddeeff0011"
+        assert downloaded.last_modified == "Sat, 12 Dec 2026 13:15:19 GMT"
+        assert downloaded.task_code == CODE
+        assert downloaded.task_hash == HASH
 
     def test_headers_the_service_left_out_are_none(self, service, client):
         """An expired code sends no `Task-Code`; no header is ever required."""
         service.answers(SavedResponse(200, body=b"{}"))
 
-        assert client.download_task("bevo") == DownloadedTask(payload="{}")
+        assert client.download_task(CODE) == DownloadedTask(payload="{}")
 
     def test_the_qr_format_is_its_own_endpoint(self, service, client):
         """`qr_format` asks `loadV2`, and its payload parses like a QR string."""
         service.answers(SavedResponse.load("download_qr_format"))
 
-        task = client.download_task("bevo", qr_format=True).parse()
+        task = client.download_task(CODE, qr_format=True).parse()
 
-        assert service.requests[0].path == "/api/xctsk/loadV2/bevo"
+        assert service.requests[0].path == f"/api/xctsk/loadV2/{CODE}"
         assert task == parse_task(reference_task("task_bevo").qr_string)
 
     def test_an_unknown_code_is_task_not_found(self, service, client):
@@ -120,12 +125,16 @@ class TestDownloadingATask:
         assert service.requests[0].path == "/api/xctsk/load/a%2Fb%3Fc"
 
     def test_a_body_naming_no_charset_is_read_as_utf8(self, service, client):
-        """The format is UTF-8; requests guessed CP949 for this body."""
+        """The format is UTF-8; requests guessed CP949 for this body.
+
+        `application/xctsk` with no charset is what the service really sends
+        (`download_full_format.txt`).
+        """
         body = '{"n":"aüb","d":"üüü"}'
         headers = (("Content-Type", "application/xctsk"),)
         service.answers(SavedResponse(200, headers, body.encode("utf-8")))
 
-        assert client.download_task("bevo").payload == body
+        assert client.download_task(CODE).payload == body
 
 
 @needs_the_extra
@@ -139,7 +148,7 @@ class TestUploadingATask:
 
         uploaded = client.upload_task(task, author="A Pilot")
 
-        assert uploaded == UploadedTask("baba", "aabbccddeeff0011")
+        assert uploaded == UploadedTask(CODE, HASH)
         (request,) = service.requests
         assert (request.method, request.path) == ("POST", "/api/xctsk/save")
         assert request.body == task.to_json().encode("utf-8")
@@ -167,18 +176,18 @@ class TestUploadingATask:
 
     def test_a_refusal_carries_its_status_and_body(self, service, client):
         """The service validates a task; what it says is on the error."""
-        service.answers(SavedResponse(400, body=b"turnpoints: required"))
+        service.answers(SavedResponse.load("upload_refused"))
 
         with pytest.raises(XContestError) as raised:
-            client.upload_task("{}")
+            client.upload_task('{"taskType":"CLASSIC"}')
 
         assert raised.value.status_code == 400
-        assert raised.value.body == "turnpoints: required"
+        assert raised.value.body == 'Error in $: key "version" not found'
         assert not isinstance(raised.value, TaskNotFoundError)
 
     @pytest.mark.parametrize(
         "body",
-        [b"12345", b'{"taskHash": "aabbccddeeff0011"}', b'{"taskCode": 7}', b"<html>"],
+        [b"12345", b'{"taskHash": "a17df735a5b61b74"}', b'{"taskCode": 7}', b"<html>"],
     )
     def test_an_answer_without_a_code_is_an_error(self, service, client, body):
         """A 200 that names no task code has stored nothing a caller can use."""
@@ -213,20 +222,20 @@ class TestTheQRCodeAndTheTaskPage:
         saved = SavedResponse.load("task_page")
         service.answers(saved)
 
-        html = client.download_task_page("bevo")
+        html = client.download_task_page(CODE)
 
         assert html == saved.text
-        assert service.requests[0].path == "/xctsk/load?taskCode=bevo"
-        assert client.task_page_url("bevo") == (
-            f"{service.base_url}/xctsk/load?taskCode=bevo"
+        assert service.requests[0].path == f"/xctsk/load?taskCode={CODE}"
+        assert client.task_page_url(CODE) == (
+            f"{service.base_url}/xctsk/load?taskCode={CODE}"
         )
 
     def test_the_real_service_is_the_default(self):
         """Without a `base_url` the client addresses tools.xcontest.org."""
         with XContestClient() as real:
-            url = real.task_page_url("bevo")
+            url = real.task_page_url(CODE)
 
-        assert url == "https://tools.xcontest.org/xctsk/load?taskCode=bevo"
+        assert url == f"https://tools.xcontest.org/xctsk/load?taskCode={CODE}"
 
     def test_a_page_for_an_unknown_code_is_task_not_found(self, service, client):
         """The same error as a download, for the same reason."""
@@ -246,7 +255,7 @@ class TestAskingAgain:
         service.answers(BUSY, saved)
 
         with XContestClient(base_url=service.base_url, retries=1) as client:
-            downloaded = client.download_task("bevo")
+            downloaded = client.download_task(CODE)
 
         assert downloaded.payload == saved.text
         assert len(service.requests) == 2
@@ -257,7 +266,7 @@ class TestAskingAgain:
 
         with XContestClient(base_url=service.base_url, retries=1) as client:
             with pytest.raises(XContestError) as raised:
-                client.download_task("bevo")
+                client.download_task(CODE)
 
         assert raised.value.status_code == 503
         assert len(service.requests) == 2
@@ -280,7 +289,7 @@ class TestAskingAgain:
 
         with XContestClient(base_url=f"http://127.0.0.1:{port}", retries=0) as client:
             with pytest.raises(XContestError) as raised:
-                client.download_task("bevo")
+                client.download_task(CODE)
 
         assert raised.value.status_code is None
         assert raised.value.__cause__ is not None
