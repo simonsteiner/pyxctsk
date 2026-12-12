@@ -15,8 +15,8 @@ name::
     with XContestClient() as client:
         task = client.download_task("waku").parse()
 
-Every failure is an :class:`~pyxctsk.exceptions.XContestError`, so a caller
-needs no ``requests`` import of its own to catch one.
+Every failed request is an :class:`~pyxctsk.exceptions.XContestError`, so a
+caller needs no ``requests`` import of its own to catch one.
 
 The endpoints are the ones the service documents at
 https://tools.xcontest.org/xctsk/.
@@ -128,7 +128,9 @@ class XContestClient:
     :class:`~pyxctsk.exceptions.XContestError`. A request the service answers
     with one of :data:`RETRIED_STATUSES`, or does not answer, is sent again up
     to ``retries`` times, waiting longer each time; if the last answer is still
-    a refusal, that is the error, with its status.
+    a refusal, that is the error, with its status. A ``Retry-After`` header is
+    not obeyed, so a call takes at most ``retries + 1`` timeouts plus the
+    backoff between them (1, 2, 4 seconds and so on).
 
     The client holds a connection pool. Close it with :meth:`close`, or use it
     as a context manager.
@@ -170,6 +172,9 @@ class XContestClient:
                 status_forcelist=RETRIED_STATUSES,
                 allowed_methods=["GET", "POST"],
                 backoff_factor=1,
+                # urllib3 sleeps for whatever Retry-After says, with no cap, so
+                # one busy answer could block a caller for hours.
+                respect_retry_after_header=False,
                 # The last refusal comes back as an answer, so the error names
                 # its status instead of urllib3's "too many 503 responses".
                 raise_on_status=False,

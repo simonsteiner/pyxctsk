@@ -139,7 +139,7 @@ with XContestClient() as client:
 
 `download_task(code, qr_format=True)` asks for the QR format instead of the
 full one, and `upload_task` and `qr_code_svg` also take a string, sent exactly
-as it is. A request the service answers with 429 or a 5xx status is sent again,
+as it is. A request the service answers with 429, 500, 502, 503 or 504 is sent again,
 three times by default.
 
 ## Command Line Interface

@@ -43,7 +43,7 @@ Three things differ from both earlier copies, each on purpose:
 
 - A body whose headers name no charset is read as UTF-8, the format's encoding.
   `requests` guesses otherwise, and read `{"n":"aüb","d":"üüü"}` as CP949.
-- When the retries run out on a 429 or 5xx, the error carries that status. The
+- When the retries run out on a 429 or a retried 5xx, the error carries that status. The
   copies reported urllib3's "too many 503 error responses" as a network error.
 - A task code is percent-quoted into the URL, so text from a web form stays one
   path segment.

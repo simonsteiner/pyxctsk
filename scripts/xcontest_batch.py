@@ -166,7 +166,7 @@ def upload_directory(
     client: XContestClient, directory: Path, author: Optional[str] = None
 ) -> Dict[str, str]:
     """
-    Uploads all XCTSK files in a directory to the XContest API.
+    Uploads all XCTSK files in a directory to the task service.
 
     Args:
         client (XContestClient): The task service client.
@@ -205,7 +205,7 @@ def download_tasks(
     client: XContestClient, task_codes: List[str], output_dir: Path, version: int = 1
 ) -> List[str]:
     """
-    Downloads multiple tasks by code from the XContest API.
+    Downloads multiple tasks by code from the task service.
 
     Args:
         client (XContestClient): The task service client.
@@ -241,7 +241,7 @@ def download_html_tasks(
     client: XContestClient, task_codes: List[str], output_dir: Path
 ) -> List[str]:
     """
-    Downloads HTML pages for multiple tasks by code from the XContest API.
+    Downloads HTML pages for multiple tasks by code from the task service.
 
     Args:
         client (XContestClient): The task service client.
