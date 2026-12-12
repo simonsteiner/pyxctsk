@@ -6,9 +6,11 @@ each test asserts on the request the client made as well as on what it
 returned.
 """
 
+import ast
 import socket
 import subprocess
 import sys
+import time
 from collections.abc import Iterator
 
 import pytest
@@ -25,6 +27,7 @@ from pyxctsk.xcontest import (
 )
 from tests.builders import three_turnpoint_task
 from tests.corpus import reference_task
+from tests.import_scan import SRC, modules, rel_path, target_module
 from tests.xcontest_service import FakeTaskService, SavedResponse, fake_task_service
 
 needs_the_extra = pytest.mark.skipif(
@@ -238,8 +241,8 @@ class TestTheQRCodeAndTheTaskPage:
         assert url == f"https://tools.xcontest.org/xctsk/load?taskCode={CODE}"
 
     def test_a_page_for_an_unknown_code_is_task_not_found(self, service, client):
-        """The same error as a download, for the same reason."""
-        service.answers(SavedResponse.load("not_found"))
+        """The page answers an unknown code as the download does, with a 404."""
+        service.answers(SavedResponse.load("task_page_not_found"))
 
         with pytest.raises(TaskNotFoundError):
             client.download_task_page("zzzz")
@@ -269,6 +272,24 @@ class TestAskingAgain:
                 client.download_task(CODE)
 
         assert raised.value.status_code == 503
+        assert len(service.requests) == 2
+
+    def test_retry_after_is_not_waited_for(self, service):
+        """A busy answer asking for an hour's wait is retried at once.
+
+        urllib3 sleeps for whatever `Retry-After` says, with no cap, so one
+        such answer would block the caller for `retries` hours.
+        """
+        service.answers(
+            SavedResponse(503, (("Retry-After", "3600"),), b"busy"),
+            SavedResponse.load("download_full_format"),
+        )
+
+        started = time.monotonic()
+        with XContestClient(base_url=service.base_url, retries=1) as client:
+            client.download_task(CODE)
+
+        assert time.monotonic() - started < 5
         assert len(service.requests) == 2
 
     def test_a_final_refusal_is_not_asked_again(self, service):
@@ -330,3 +351,71 @@ class TestTheExtraIsOptional:
         )
 
         assert loaded.stdout.strip() == "[]"
+
+
+def _imports_the_client(node: ast.AST, path) -> bool:
+    """Whether an import statement in a pyxctsk module names `pyxctsk.xcontest`."""
+    if isinstance(node, ast.Import):
+        return any(
+            alias.name == "pyxctsk.xcontest"
+            or alias.name.startswith("pyxctsk.xcontest.")
+            for alias in node.names
+        )
+    if not isinstance(node, ast.ImportFrom):
+        return False
+    if node.level == 0:
+        base = node.module or ""
+        prefix = "pyxctsk."
+    else:
+        base = target_module(node, path) or ""
+        prefix = ""
+    named = [
+        base,
+        *(f"{base}.{alias.name}" if base else alias.name for alias in node.names),
+    ]
+    return any(name.removeprefix(prefix) == "xcontest" for name in named if name)
+
+
+class TestNothingInThePackageImportsTheClient:
+    """AGENTS.md: `xcontest.py` is the only module that opens a connection.
+
+    The layering tests let a top-level module import anything, and `import
+    pyxctsk` reaches neither `cli.py` nor a function body, so neither would
+    notice `cli.py` or a deferred import in `parser.py` loading the client.
+    """
+
+    def test_no_module_imports_it(self):
+        """At import time, in a function body or under TYPE_CHECKING alike."""
+        found = [
+            f"{rel_path(path)}:{node.lineno}"
+            for path in modules()
+            if path.name != "xcontest.py"
+            for node in ast.walk(ast.parse(path.read_text()))
+            if isinstance(node, (ast.Import, ast.ImportFrom))
+            and _imports_the_client(node, path)
+        ]
+
+        assert found == []
+
+    @pytest.mark.parametrize(
+        "source",
+        [
+            "from .xcontest import XContestClient",
+            "from . import xcontest",
+            "import pyxctsk.xcontest",
+            "from pyxctsk import xcontest",
+            "from pyxctsk.xcontest import XContestClient",
+            "def f():\n    from .xcontest import XContestClient",
+        ],
+    )
+    def test_every_spelling_is_caught(self, source):
+        """The scan sees the import however it is written."""
+        tree = ast.parse(source)
+
+        assert any(_imports_the_client(n, SRC / "cli.py") for n in ast.walk(tree))
+
+    def test_other_imports_are_not(self):
+        """A sibling module, or the client's own name elsewhere, is not the client."""
+        tree = ast.parse("from .parser import parse_task\nimport xcontest_batch")
+
+        assert not any(_imports_the_client(n, SRC / "cli.py") for n in ast.walk(tree))

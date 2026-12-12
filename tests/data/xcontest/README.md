@@ -22,6 +22,7 @@ was uploaded with `Author: pyxctsk tests`. The service gave it the task code
 | `download_full_format.txt` | `GET /api/xctsk/load/sobo` |
 | `download_qr_format.txt` | `GET /api/xctsk/loadV2/sobo` |
 | `not_found.txt` | `GET /api/xctsk/load/<unknown code>`; `loadV2` answers the same |
+| `task_page_not_found.txt` | `GET /xctsk/load?taskCode=<unknown code>` |
 | `qr_code.txt` | `POST /api/xctsk/qr` with `task_bevo.xctsk`; body replaced, see below |
 | `task_page.txt` | `GET /xctsk/load?taskCode=sobo`; body replaced, see below |
 
