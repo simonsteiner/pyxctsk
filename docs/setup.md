@@ -76,6 +76,7 @@ Quick check that the optional pieces import:
 uv run python -c "
 from scipy.optimize import fminbound; print('✓ scipy.optimize')
 from PIL import Image; import zxingcpp; print('✓ QR code reading')
+import requests; print('✓ task service client')
 "
 ```
 
