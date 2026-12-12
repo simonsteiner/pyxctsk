@@ -215,7 +215,7 @@ uv run pytest                       # the conformance suite, including the asser
 
 ```console
 $ pyxctsk distances your-task.xctsk --format text
-pyxctsk 0.7.0  |  FAI S7F 2026 V1.0  |  earth model: WGS84
+pyxctsk 0.8.0  |  FAI S7F 2026 V1.0  |  earth model: WGS84
 
   task distance (§7.2)            92.002 km
   speed section (§7.2)            86.761 km
