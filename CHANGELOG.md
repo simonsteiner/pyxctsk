@@ -6,6 +6,15 @@ All notable changes to this project will be documented in this file.
 
 ## [v0.8.0] - 2026-12-12
 
+### Upgrading
+
+Valid tasks read, convert and measure as in v0.7.0: every corpus conversion (JSON, KML, GeoJSON, QR) and distance report is byte-identical, apart from the version the report names. What changes is code that calls two removed APIs, and malformed input.
+
+- **Code that draws its own map from a `TaskDrawing`** reads `drawing.features` instead of asking the drawing per turnpoint; the table under Changed maps each removed method. `task_to_kml`, `generate_task_geojson` and the two `drawing_to_*` functions are unchanged.
+- **Code that calls `calculate_task_distances` or `task_distances_from`** reads a `DistanceReport` instead, in metres and unrounded; the table under Changed maps each field. There is no drop-in for the old `.as_dict()`: `DistanceReport.as_dict()` is the `pyxctsk distances --format json` report, with its own keys, so code that served the old dictionary builds it from the report.
+- **Some payloads that converted are now refused.** A `NaN`, an `Infinity`, an overflowing number (`1e999`), a lone surrogate or nesting deeper than 100 levels raises `InvalidFormatError` from `parse_task` wherever it sits, extensions and unknown keys included.
+- **Nothing changes for an install without the new `xcontest` extra.** The task service client is a new module, `pyxctsk.xcontest`, that `import pyxctsk` never loads.
+
 ### Added
 
 - **`pyxctsk.xcontest`: a client for XContest's task service** at <https://tools.xcontest.org/xctsk/>, where XCTrack stores a task under a short task code. `XContestClient` uploads a task (`upload_task`, returning its task code and task hash), downloads one by its code in the full or the QR format (`download_task`, returning the payload as sent, its headers and `parse()` for a `Task`), has the service draw its QR code (`qr_code_svg`) and fetches its page (`download_task_page`). It needs the new **`xcontest` extra** (`pip install "pyxctsk[xcontest]"`), which installs `requests`; `import pyxctsk` never loads it, so the client is imported by name: `from pyxctsk.xcontest import XContestClient`. Every failed request is an `XContestError` carrying the `status_code` (`None` if the service never answered) and `body`; an unknown or expired code is its subclass `TaskNotFoundError`, and a missing extra is `MissingXContestSupportError`. A request answered with 429, 500, 502, 503 or 504 is sent again, three times by default, without waiting for a `Retry-After`.
