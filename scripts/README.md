@@ -18,7 +18,8 @@ examples below use paths relative to it, and `xcontest_xctsk_tool.py` reads and
 writes only paths inside the directory it runs from.
 
 The release tooling (`verify.sh`, `prepare_release.sh`, `release.sh`,
-`changelog_extract.py`, `check_core_without_qr.py`) is covered in
+`changelog_extract.py`, `check_core_without_qr.py`,
+`check_core_without_xcontest.py`) is covered in
 [docs/releasing.md](../docs/releasing.md), and the map viewer in
 [task_viewer/README.md](task_viewer/README.md). Repositories that inspired these
 tools are listed in [external-repos.md](external-repos.md).
@@ -34,7 +35,7 @@ tools are listed in [external-repos.md](external-repos.md).
 
 ### `xcontest_xctsk_tool.py`
 
-[`xcontest_xctsk_tool.py`](xcontest_xctsk_tool.py) is a CLI for batch uploading XCTSK files, downloading tasks and HTML pages, and downloading QR codes via the XContest REST API from <https://tools.xcontest.org/xctsk/>. Implements retry logic and rate limiting, prints the author and last-modified time when the server sends them, and supports both v1 and v2 API endpoints. The API client and the batch loops are in [`xcontest_client.py`](xcontest_client.py). It reads and writes only paths inside the directory it runs from; run it from `scripts/`, like the examples.
+[`xcontest_xctsk_tool.py`](xcontest_xctsk_tool.py) is a CLI for batch uploading XCTSK files, downloading tasks and HTML pages, and downloading QR codes via the XContest REST API from <https://tools.xcontest.org/xctsk/>. Pauses between requests, prints the author and last-modified time when the server sends them, and supports both v1 and v2 API endpoints. The API client is the library's, [`pyxctsk.xcontest`](../src/pyxctsk/xcontest.py), which also does the retries; the file handling and the batch loops on top of it are in [`xcontest_batch.py`](xcontest_batch.py). It reads and writes only paths inside the directory it runs from; run it from `scripts/`, like the examples.
 
 #### REST API Endpoints
 
@@ -47,7 +48,7 @@ The commands use these XContest tools REST API endpoints, and `html` fetches the
 
 - **POST `/api/xctsk/save`**
   - Upload a `.xctsk` file (Content-Type: `application/json`)
-  - Returns: JSON `{"taskCode": ...}` (older servers: a plain number)
+  - Returns: JSON `{"taskCode": ..., "taskHash": ...}`
   - Add header `Author:` to specify uploader (ASCII only)
 
 - **GET `/api/xctsk/load/<task code>`**
@@ -97,7 +98,8 @@ uv run python xcontest_xctsk_tool.py process --author "Your Name"
 
 - Built-in 1s delay between requests (rate limiting)
 - `--timeout` (default: 30s) and `--retries` (default: 3) are top-level options, so they go before the command: `xcontest_xctsk_tool.py --timeout 60 upload ...`
-- For troubleshooting, ensure `requests` is installed and files are valid
+- For troubleshooting, ensure the `xcontest` extra is installed (`uv sync --all-extras --group tools`) and files are valid
+- An upload sends the file's text as it is on disk
 
 ### `extract_task_data.py`
 
@@ -155,7 +157,7 @@ Dependency checker for QR code functionality. Verifies that Pillow and zxing-cpp
 ```text
 scripts/
 ├── xcontest_xctsk_tool.py      # XContest API integration (command line)
-├── xcontest_client.py          # XContest API client and batch loops
+├── xcontest_batch.py           # File handling and batch loops on pyxctsk.xcontest
 ├── extract_task_data.py        # HTML to JSON/GeoJSON conversion
 ├── task_html_parser.py         # Task page HTML to task data and GeoJSON
 ├── extract_qr_from_html.py     # QR code extraction from HTML

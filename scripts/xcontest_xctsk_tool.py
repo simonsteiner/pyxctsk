@@ -21,14 +21,16 @@ import json
 import sys
 from pathlib import Path
 
-from xcontest_client import (
-    XCTSKClient,
+from xcontest_batch import (
     download_html_tasks,
     download_tasks,
     process_all_tasks,
+    qr_code_file,
     safe_path,
     upload_directory,
 )
+
+from pyxctsk.xcontest import XContestClient
 
 
 def main():
@@ -172,7 +174,7 @@ Examples:
         return 1
 
     # Create client
-    client = XCTSKClient(timeout=args.timeout, retry_count=args.retries)
+    client = XContestClient(timeout=args.timeout, retries=args.retries)
 
     try:
         if args.command == "upload":
@@ -218,7 +220,7 @@ Examples:
                 print(f"Error: File {args.file} does not exist")
                 return 1
 
-            success, message = client.get_qr_code(args.file, args.output)
+            success, message = qr_code_file(client, args.file, args.output)
             print(message)
 
             if not success:
