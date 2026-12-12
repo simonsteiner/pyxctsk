@@ -8,3 +8,7 @@ and [../arch-review/2026-07-07-optimized-distance-findings.md](../arch-review/20
 - [0002: Circle-boundary ("touching") semantics for the optimized route](0002-circle-boundary-touching-semantics.md)
 - [0003: Honor the task's earthModel (WGS84 default, FAI sphere R = 6371 km)](0003-earth-model-handling.md)
 - [0004: Remove the beam-search era API instead of keeping deprecated no-ops](0004-remove-beam-search-api.md)
+
+A later decision, about the client for XContest's task service:
+
+- [0005: The task service client is a library module behind an extra](0005-task-service-client.md)

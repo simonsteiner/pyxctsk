@@ -124,6 +124,23 @@ with no radii, no timing and no goal. Both formats have one, and it is a
 different shape rather than a subset that happens to leave fields out.
 _Avoid_: simplified task, waypoint task, waypoints mode
 
+## Sharing one
+
+**Task service**:
+XContest's web service at tools.xcontest.org that keeps an uploaded task and
+hands it back to whoever asks for it by name. How a task reaches a pilot's
+instrument without a QR code.
+_Avoid_: the API, the cloud, XContest (which is much more than this service)
+
+**Task code**:
+The short name the task service gives an uploaded task, for a pilot to type in.
+Valid for one month.
+_Avoid_: task ID, share code
+
+**Task hash**:
+The permanent name of the same uploaded task. It loads the task wherever a task
+code does, and still does once the code has expired.
+
 ## What a format is made of
 
 **Serializable shape**:

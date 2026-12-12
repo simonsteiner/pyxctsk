@@ -1,0 +1,6 @@
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+
+<!DOCTYPE html>
+<html><head><title>XCTrack task file information</title></head>
+<body><h1>Task bevo</h1></body></html>

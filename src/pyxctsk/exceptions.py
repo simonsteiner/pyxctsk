@@ -17,6 +17,10 @@ if TYPE_CHECKING:
 #: to name the ``web`` extra, which is flask.
 QR_EXTRA_INSTALL = "pyxctsk[qr]"
 
+#: What to install for the task service client, for the same reason:
+#: :class:`MissingXContestSupportError` names it.
+XCONTEST_EXTRA_INSTALL = "pyxctsk[xcontest]"
+
 
 class pyXCTSKError(Exception):
     """Base exception for all pyxctsk errors."""
@@ -190,3 +194,50 @@ class InvalidTimeOfDayError(pyXCTSKError, ValueError):
         self.time_str = time_str
         self.reason = reason
         super().__init__(f"invalid time {time_str!r}: {reason}")
+
+
+class MissingXContestSupportError(pyXCTSKError, ImportError):
+    """Raised when the task service client is asked for without ``requests``.
+
+    The ``xcontest`` extra installs it. Both bases are there for the reason
+    :class:`MissingQRCodeSupportError` states: this is the same state, an
+    optional feature whose dependency is absent.
+    """
+
+
+class XContestError(pyXCTSKError):
+    """Raised when XContest's task service does not do what it was asked.
+
+    One error for every way a request ends without the answer: the service was
+    not reached, it answered with a refusal, or its answer was not what the
+    endpoint is documented to send. A caller tells them apart by
+    :attr:`status_code`, never by the message.
+
+    Attributes:
+        status_code: The HTTP status the service answered with, or ``None``
+            when it never answered (no connection, a timeout) or the request
+            could not be sent at all.
+        body: The text of the answer, empty when there was none.
+    """
+
+    def __init__(self, message: str, status_code: int | None = None, body: str = ""):
+        """Initialize with a message, and the answer if there was one."""
+        self.status_code = status_code
+        self.body = body
+        super().__init__(message)
+
+
+class TaskNotFoundError(XContestError):
+    """Raised when the task service holds no task under a task code.
+
+    The one refusal a caller reacts to by name: a mistyped code and a code
+    that has expired (the service keeps one for a month) both end here.
+
+    Attributes:
+        task_code: The code, or task hash, that was asked for.
+    """
+
+    def __init__(self, task_code: str, body: str = ""):
+        """Initialize with the code the service does not know."""
+        self.task_code = task_code
+        super().__init__(f"no task with code {task_code!r}", 404, body)

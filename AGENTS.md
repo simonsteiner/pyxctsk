@@ -1,14 +1,14 @@
 # pyxctsk
 
 A Python library and CLI for XCTrack's competition task format: it parses, writes, converts and draws `.xctsk` tasks, `XCTSK:`/`XCTSKZ:` QR payloads and QR images, and computes FAI S7F route distances.
-`src/pyxctsk/` keeps only the front door at its top level (`parser.py` in, `renderer.py` out, `cli.py`, the public `__init__.py`); the work lives in four packages, `model/`, `qrcode/`, `distance/` and `export/`.
+`src/pyxctsk/` keeps only the front door at its top level (`parser.py` in, `renderer.py` out, `cli.py`, the public `__init__.py`) and `xcontest.py`, the optional client for XContest's task service; the work lives in four packages, `model/`, `qrcode/`, `distance/` and `export/`.
 Dependencies run one way, `model → qrcode` and `model → distance → export`, and each package's `__init__.py` says what it is for.
 Domain terms are in `GLOSSARY.md`; decisions and their trade-offs are in `docs/adr/`.
 
 ## Commands
 
 ```bash
-uv sync --all-extras  # install the package, the dev group and the qr extra
+uv sync --all-extras  # install the package, the dev group and the qr and xcontest extras
 uv sync --all-extras --group tools  # also install what scripts/ needs
 uv run pytest  # run all tests
 uv run pytest tests/qrcode/test_codec.py -vv -s  # run one test file, verbose, no capture
@@ -31,7 +31,8 @@ uv run pyxctsk distances task.xctsk --format text  # try the CLI
 - **Dependencies run `model → qrcode` and `model → distance → export`, never back.** `model/` imports nothing else in the package but the leaves `exceptions` and `metadata`; `tests/test_layering.py` enforces it on every import that runs at import time.
 - **Inside a package, import sibling submodules directly, never through the package `__init__`.** `distance/__init__.py` and the other package `__init__`s only re-export.
 - **Function-local imports of a pyxctsk module are pinned by name.** A new one needs an entry with its reason in `EXPECTED_DEFERRED_IMPORTS` in `tests/test_layering.py`; the two that exist break import cycles.
-- **Optional dependencies are imported under `try/except ImportError`.** The core must import without the `qr` extra; follow `src/pyxctsk/qrcode/image.py`.
+- **Optional dependencies are imported under `try/except ImportError`.** The core must import without the `qr` and `xcontest` extras; follow `src/pyxctsk/qrcode/image.py`.
+- **`xcontest.py` is the only module that opens a connection, and nothing in the package imports it**, `__init__.py` included. Callers write `from pyxctsk.xcontest import XContestClient`; see `docs/adr/0005-task-service-client.md`.
 
 ### Reading and writing tasks
 
@@ -79,13 +80,14 @@ uv run pyxctsk distances task.xctsk --format text  # try the CLI
 
 - **`tests/` mirrors `src/pyxctsk/`.** Cross-cutting spec regressions go in `tests/conformance/`, by subject.
 - **Reference tasks are found only through `tests/corpus.py`, never by globbing.** Made-up tasks come from `tests/builders.py`, and data directories from `tests/paths.py`.
+- **No test calls tools.xcontest.org.** `tests/xcontest_service.py` replays the responses saved in `tests/data/xcontest/` from a loopback server; add a response there, with its source in that README.
 - **The reference corpus doesn't cover the optional half of the spec** (no `goal.finishAltitude`, no `extensions`, no non-integer radii). Test those with a conformance test or the `ess-goal/` and `elevated-goal/` fixture sets.
 
 ### Changes
 
 - **Record user-visible changes under `## [Unreleased]` in `CHANGELOG.md`.** The release tooling rolls that section; see `docs/releasing.md`.
 - **Don't add features, fallbacks or config that weren't asked for.**
-- **A dependency change updates `pyproject.toml` and runs `uv lock`.** Runtime deps go under `[project]`, the QR image deps under the `qr` extra, dev tools in the `dev` group, and `scripts/` deps in the `tools` group.
+- **A dependency change updates `pyproject.toml` and runs `uv lock`.** Runtime deps go under `[project]`, the QR image deps under the `qr` extra, the task service client's under the `xcontest` extra, dev tools in the `dev` group, and `scripts/` deps in the `tools` group.
 
 ## Hard constraints
 
@@ -112,7 +114,7 @@ uv run pyxctsk distances task.xctsk --format text  # try the CLI
 - `docs/releasing.md`: how a release is cut and published to PyPI; read before touching the release workflows or scripts.
 - `docs/updating-dependencies.md`: read before bumping dependencies.
 - `docs/s7f-distance-reference.md`: what S7F defines about task distances and what it leaves open.
-- `docs/adr/`: the route-optimizer, touching and earth-model decisions.
+- `docs/adr/`: the route-optimizer, touching, earth-model and task-service-client decisions.
 - `docs/arch-review/`: dated architecture and spec-conformance reviews; read the current two (`2026-08-16-competition-interfaces-audit.md`, `2026-08-18-s7f-2026-conformance-audit.md`) before changing conformance behaviour.
 - `docs/test-review/`: dated test reviews; the newest one's status table is the open test backlog.
 - `scripts/README.md` and `scripts/task_viewer/README.md`: the repository utilities.
