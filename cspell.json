@@ -4,7 +4,8 @@
         "scripts/downloaded_tasks/*",
         "scripts/task_viewer/airscore_clone/*",
         "scripts/xctsk_files/*",
-        "tests/data/reference_tasks/*"
+        "tests/data/reference_tasks/*",
+        "tests/data/xcontest/*.txt"
     ],
     "dictionaryDefinitions":  [
         {

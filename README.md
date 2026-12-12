@@ -54,11 +54,22 @@ back out of an image, needs these:
 Without them, `parse_task` on an image and `pyxctsk convert --format png` fail
 with a message naming the extra; everything else works.
 
+### Optional: the `xcontest` extra
+
+The client for XContest's task service at <https://tools.xcontest.org/xctsk/>,
+where XCTrack stores a task under a short task code:
+
+- **requests**: HTTP for `pyxctsk.xcontest`, the only module that opens a connection
+
+`import pyxctsk` never loads it. Without the extra, constructing an
+`XContestClient` fails with a message naming it.
+
 ## Installation
 
 ```bash
 pip install pyxctsk         # core library and CLI
 pip install "pyxctsk[qr]"   # plus QR code images (PNG output and QR image input)
+pip install "pyxctsk[xcontest]"  # plus the client for XContest's task service
 ```
 
 To work on pyxctsk itself, see [docs/setup.md](./docs/setup.md).
@@ -102,6 +113,34 @@ qr_task = task.to_qr_code_task()
 qr_image = generate_qrcode_image(qr_task.to_string())
 qr_image.save('task_qr.png')
 ```
+
+### XContest's task service
+
+With the `xcontest` extra, a task can be stored with the service XCTrack loads
+tasks from, and loaded back by its task code:
+
+```python
+from pyxctsk.xcontest import TaskNotFoundError, XContestClient, XContestError
+
+with XContestClient() as client:
+    uploaded = client.upload_task(task, author="Jane Pilot")
+    print(uploaded.task_code)  # valid for a month; uploaded.task_hash is permanent
+
+    try:
+        downloaded = client.download_task(uploaded.task_code)
+    except TaskNotFoundError:
+        ...  # no task under that code: mistyped, or expired
+    except XContestError as error:
+        ...  # anything else; error.status_code is None if the service never answered
+
+    task = downloaded.parse()  # a Task; downloaded.payload is the text as sent
+    svg = client.qr_code_svg(task)  # the QR code, drawn by the service
+```
+
+`download_task(code, qr_format=True)` asks for the QR format instead of the
+full one, and `upload_task` and `qr_code_svg` also take a string, sent exactly
+as it is. A request the service answers with 429, 500, 502, 503 or 504 is sent again,
+three times by default.
 
 ## Command Line Interface
 
@@ -152,12 +191,13 @@ See the CLI startup message (`pyxctsk --help` or running the CLI with no argumen
 
 - Python 3.11+ (CI verifies 3.11 through 3.14 on every pull request and push to `main`, and again before each release)
 - Install `pyxctsk[qr]` for QR code images (PNG output and QR image input).
+- Install `pyxctsk[xcontest]` for the client of XContest's task service.
 
 ## Documentation
 
 - [docs/setup.md](./docs/setup.md): development setup, tests, code-quality tools
 - [docs/s7f-distance-reference.md](./docs/s7f-distance-reference.md): what FAI S7F defines about task distances, and what it leaves open
-- [docs/adr/](./docs/adr/): design decisions behind the route optimizer
+- [docs/adr/](./docs/adr/): design decisions behind the route optimizer and the task service client
 - [docs/arch-review/](./docs/arch-review/): architecture and spec-conformance reviews
 - [docs/test-review/](./docs/test-review/): reviews of the test suite
 - [docs/releasing.md](./docs/releasing.md): how releases are cut and published

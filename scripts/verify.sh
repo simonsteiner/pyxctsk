@@ -65,14 +65,15 @@ fi
   uv run --frozen pytest
 
   # The same tests on a core-only install: the skip markers and import guards
-  # run on the install they exist for. The extra is uninstalled rather than
+  # run on the install they exist for. The extras are uninstalled rather than
   # re-synced away, and nothing is installed or built after that (--no-sync
   # --no-build). --no-build alone can't sync: simplekml ships only an sdist.
-  uv pip uninstall pillow qrcode zxing-cpp
+  uv pip uninstall pillow qrcode zxing-cpp requests
   uv run --frozen --no-sync --no-build python -c "
 import importlib.util, sys
-present = [m for m in ('PIL', 'qrcode', 'zxingcpp') if importlib.util.find_spec(m)]
-sys.exit(f'the qr extra is still installed: {present}') if present else None
+extras = ('PIL', 'qrcode', 'zxingcpp', 'requests')
+present = [m for m in extras if importlib.util.find_spec(m)]
+sys.exit(f'an extra is still installed: {present}') if present else None
 "
   uv run --frozen --no-sync --no-build pytest
 )
@@ -80,3 +81,4 @@ sys.exit(f'the qr extra is still installed: {present}') if present else None
 uv venv "$verify_tmp_dir/core-only"
 uv pip install --python "$verify_tmp_dir/core-only/bin/python" "${wheel_paths[0]}"
 "$verify_tmp_dir/core-only/bin/python" scripts/check_core_without_qr.py
+"$verify_tmp_dir/core-only/bin/python" scripts/check_core_without_xcontest.py

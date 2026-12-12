@@ -15,6 +15,10 @@ file), :class:`Task` for the model, :class:`DistanceReport` for every number
 S7F defines about a task, and
 :func:`task_to_kml` / :func:`generate_task_geojson` for a map.
 
+One thing is deliberately not here: the client for XContest's task service,
+``pyxctsk.xcontest``. It needs the ``xcontest`` extra and an HTTP stack, so it
+is imported by name and never loaded from this module.
+
 See http://xctrack.org/ and http://xctrack.org/Competition_Interfaces.html
 """
 

@@ -16,7 +16,7 @@ How to bump pyxctsk's dependencies. Setting up the environment is in
    That covers every list:
 
     - runtime `dependencies` under `[project]`
-    - the `qr` extra under `[project.optional-dependencies]`
+    - the `qr` and `xcontest` extras under `[project.optional-dependencies]`
     - the `dev` and `tools` groups under `[dependency-groups]`
 
    After editing `pyproject.toml`, run `uv lock` to refresh `uv.lock`.

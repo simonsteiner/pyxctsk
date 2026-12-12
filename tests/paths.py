@@ -22,3 +22,6 @@ REFERENCE_QRCODE_DIR = REFERENCE_TASKS_DIR / "qrcode_string"
 #: Fixture sets that fill shapes the exported corpus misses; each has a README.
 ESS_GOAL_DIR = REFERENCE_TASKS_DIR / "ess-goal"
 ELEVATED_GOAL_DIR = REFERENCE_TASKS_DIR / "elevated-goal"
+
+#: Saved answers of XContest's task service, replayed by ``tests/xcontest_service.py``.
+XCONTEST_RESPONSES_DIR = DATA_DIR / "xcontest"

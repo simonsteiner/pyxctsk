@@ -127,6 +127,7 @@ seeyou
 simonsteiner
 simplekml
 Soaringlab
+sobo
 strerror
 stringly
 SUBDIRS

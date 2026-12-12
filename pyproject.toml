@@ -43,6 +43,13 @@ qr = [
     "qrcode[pil]>=8.2",
     "zxing-cpp>=3.1.1",
 ]
+# The client for XContest's task service, `pyxctsk.xcontest`: upload a task,
+# download one by its code. An extra for the same reason `qr` is one: the core
+# reads, converts and measures tasks without ever opening a connection, and
+# nothing but that module imports `requests`.
+xcontest = [
+    "requests>=2.34.2",
+]
 [dependency-groups]
 dev = [
     "deepdiff>=9.1.0",
@@ -56,6 +63,9 @@ dev = [
     "pytest>=9.1.1",
     "rumdl>=0.2.78",
     "ruff>=0.16.3",
+    # requests ships no type information; with these mypy checks
+    # `pyxctsk.xcontest` against the real signatures.
+    "types-requests>=2.33.0.20261030",
 ]
 # Runtime dependencies for repository-only utilities under scripts/. These are
 # deliberately not project extras: the published wheel does not contain those
