@@ -10,9 +10,9 @@ All notable changes to this project will be documented in this file.
 
 Valid tasks read, convert and measure as in v0.7.0: every corpus conversion (JSON, KML, GeoJSON, QR) and distance report is byte-identical, apart from the version the report names. What changes is code that calls two removed APIs, and malformed input.
 
-- **Code that draws its own map from a `TaskDrawing`** reads `drawing.features` instead of asking the drawing per turnpoint; the table under Changed maps each removed method. `task_to_kml`, `generate_task_geojson` and the two `drawing_to_*` functions are unchanged.
-- **Code that calls `calculate_task_distances` or `task_distances_from`** reads a `DistanceReport` instead, in metres and unrounded; the table under Changed maps each field. There is no drop-in for the old `.as_dict()`: `DistanceReport.as_dict()` is the `pyxctsk distances --format json` report, with its own keys, so code that served the old dictionary builds it from the report.
-- **Some payloads that converted are now refused.** A `NaN`, an `Infinity`, an overflowing number (`1e999`), a lone surrogate or nesting deeper than 100 levels raises `InvalidFormatError` from `parse_task` wherever it sits, extensions and unknown keys included.
+- **Code that draws its own map from a `TaskDrawing`** reads `drawing.features` instead of asking the drawing per turnpoint; the table under Changed maps each removed method. Mind the axes: `route_coordinates()` gave (lat, lon), and `RouteFeature.points` is (lon, lat). A task with fewer than two turnpoints has no `RouteFeature`, where the route methods returned `None`. `task_to_kml`, `generate_task_geojson` and the two `drawing_to_*` functions are unchanged.
+- **Code that calls `calculate_task_distances` or `task_distances_from`, or names `TaskDistanceTable` or `TurnpointRow`,** reads a `DistanceReport` instead (the module `pyxctsk.distance.task_distances` is gone), in metres and unrounded; the table under Changed maps each field. There is no drop-in for the old `.as_dict()`: `DistanceReport.as_dict()` is the `pyxctsk distances --format json` report, with its own keys, so code that served the old dictionary builds it from the report.
+- **Some payloads that converted are now refused.** A `NaN`, an `Infinity`, an overflowing number (`1e999`), a lone surrogate or nesting deeper than 100 levels raises `InvalidFormatError` from `parse_task` wherever it sits, extensions and unknown keys included. A task built in code with one in it raises `MalformedPayloadError` when written out (`to_json()`, `render_task` to JSON or the QR payload), where v0.7.0 wrote the value as it was.
 - **Nothing changes for an install without the new `xcontest` extra.** The task service client is a new module, `pyxctsk.xcontest`, that `import pyxctsk` never loads.
 
 ### Added
@@ -30,7 +30,9 @@ Valid tasks read, convert and measure as in v0.7.0: every corpus conversion (JSO
   | `drawing.is_goal(tp)` | the goal's `CylinderFeature.color` is `GOAL_COLOR` |
   | `drawing.outline_of(tp)` | `CylinderFeature.outline()` |
   | `drawing.color_of(tp)`, `label_of(tp, i)`, `description_of(tp)`, `role_of(tp)` | `CylinderFeature.color`, `.name`, `.description`, `.role` |
-  | `drawing.route_label()`, `route_coordinates()`, `route_coordinates_lon_lat()` | `RouteFeature.name`, `.points` (lon, lat) |
+  | `drawing.route_label()` | `RouteFeature.name` |
+  | `drawing.route_coordinates_lon_lat()` | `RouteFeature.points`, (lon, lat) as before |
+  | `drawing.route_coordinates()` | `RouteFeature.points` with each point flipped: it gave (lat, lon) |
   | `drawing.goal_line_label()`, `goal_line_description()` | `GoalLineFeature.name`, `.description` |
   | `drawing.control_zone_label()`, `control_zone_description()` | `ControlZoneFeature.name`, `.description` |
 
