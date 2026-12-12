@@ -55,8 +55,8 @@ uv run rumdl check .
 
 `scripts/verify.sh` runs the whole gate CI runs on every pull request: lockfile,
 lint, formatting, types, Markdown, spelling, the built artifacts, the test suite
-from the extracted sdist (once with the `qr` extra and once without it), and a
-core-only wheel smoke test.
+from the extracted sdist (once with the `qr` and `xcontest` extras and once
+without them), and a core-only wheel smoke test.
 
 cspell needs Node (`npx`). New domain words go in `cspell-dictionary.txt`.
 
@@ -66,6 +66,8 @@ cspell needs Node (`npx`). New domain words go in `cspell-dictionary.txt`.
 - **The QR image tests are skipped**: the `qr` extra is missing. `uv sync` without
   `--all-extras`, or a first `uv run` in a fresh checkout, installs the core
   only; re-sync with `uv sync --all-extras`.
+- **The task service tests are skipped**: the `xcontest` extra is missing, for
+  the same reason. None of them calls the real service, so they need no network.
 - **Rebuild from scratch**: `rm -rf .venv && uv sync --all-extras`.
 
 Quick check that the optional pieces import:
