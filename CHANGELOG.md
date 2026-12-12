@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v0.8.0] - 2026-12-12
+
 ### Added
 
 - **`pyxctsk.xcontest`: a client for XContest's task service** at <https://tools.xcontest.org/xctsk/>, where XCTrack stores a task under a short task code. `XContestClient` uploads a task (`upload_task`, returning its task code and task hash), downloads one by its code in the full or the QR format (`download_task`, returning the payload as sent, its headers and `parse()` for a `Task`), has the service draw its QR code (`qr_code_svg`) and fetches its page (`download_task_page`). It needs the new **`xcontest` extra** (`pip install "pyxctsk[xcontest]"`), which installs `requests`; `import pyxctsk` never loads it, so the client is imported by name: `from pyxctsk.xcontest import XContestClient`. Every failed request is an `XContestError` carrying the `status_code` (`None` if the service never answered) and `body`; an unknown or expired code is its subclass `TaskNotFoundError`, and a missing extra is `MissingXContestSupportError`. A request answered with 429, 500, 502, 503 or 504 is sent again, three times by default, without waiting for a `Retry-After`.
