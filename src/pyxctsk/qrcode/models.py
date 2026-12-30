@@ -40,6 +40,7 @@ from ..model.shape import (
     Optionality,
     Shape,
     Value,
+    describe,
     list_codec,
     wire_int_codec,
 )
@@ -327,7 +328,8 @@ class _PolylineCoordinates(Field):
             radius = 0
         else:
             raise ValueError(
-                f'turnpoint "z" must hold 3 or 4 numbers, got {len(nums)}: {data["z"]!r}'
+                f'turnpoint "z" must hold 3 or 4 numbers, got {len(nums)}: '
+                f"{describe(data['z'])}"
             )
         # The full format's rules for the same four values: a polyline can
         # decode to a point off the earth, or to an integer no float can hold.

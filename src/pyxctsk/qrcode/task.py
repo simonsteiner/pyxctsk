@@ -42,6 +42,7 @@ from ..model.shape import (
     Optionality,
     Shape,
     Value,
+    describe,
     dump_json,
     list_codec,
     load_json,
@@ -400,7 +401,7 @@ class _CompetitionTaskType(Field):
             return {"task_type": TaskType.CLASSIC}
         if raw in ("WAYPOINTS", "W"):
             return {"task_type": TaskType.WAYPOINTS}
-        raise MalformedPayloadError(f"{raw!r} is not a valid TaskType")
+        raise MalformedPayloadError(f"{describe(raw)} is not a valid TaskType")
 
     def write(self, obj: Any, result: MutableMapping[str, Any]) -> None:
         """Write the only value this shape defines."""

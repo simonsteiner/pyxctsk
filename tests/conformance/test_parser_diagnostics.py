@@ -16,6 +16,7 @@ from pyxctsk import (
     InvalidFormatError,
     MalformedPayloadError,
     Task,
+    TaskValidationError,
     UnmeasurableRouteError,
     parse_task,
     render_task,
@@ -396,3 +397,88 @@ class TestAPolylineIsReadOnlyIfItIsOne:
 
         with pytest.raises(InvalidFormatError, match=r"t\[0\]\.z: expected a string"):
             parse_task("XCTSK:" + json.dumps(payload))
+
+
+#: Long enough that a message repeating it in full is unmistakable.
+_LONG = 100_000
+
+#: The longest message a refusal may raise: a path, a sentence and a value cut
+#: to ``pyxctsk.exceptions.ECHO_LIMIT``. Nowhere near :data:`_LONG`.
+_LONGEST_MESSAGE = 300
+
+
+class TestNoMessageGrowsWithItsInput:
+    """A refusal repeats at most a few characters of what it refused.
+
+    A 500 kB ``taskType`` came back as a 500 091-character message, because
+    ``Enum``'s own error, the QR ``z`` check and the time-of-day error each
+    spelled the value themselves, past the limit the number codecs kept. A
+    server that hands a parse error to its client then answers a megabyte
+    with a megabyte.
+    """
+
+    @pytest.mark.parametrize(
+        "path",
+        [*_FULL_SCALAR_PATHS, ("sss", "timeGates", 0), ("goal", "deadline")],
+        ids=str,
+    )
+    @pytest.mark.parametrize(
+        "raw", ["x" * _LONG, "7" * 4000, ["x"] * _LONG], ids=["text", "digits", "list"]
+    )
+    def test_a_full_format_refusal_is_short(self, path, raw):
+        """Every scalar the full format reads, handed far too much."""
+        try:
+            parse_task(_mutated(BASE_TASK, path, raw))
+        except InvalidFormatError as exc:
+            assert len(str(exc)) < _LONGEST_MESSAGE
+
+    @pytest.mark.parametrize(
+        "path", [*_QR_SCALAR_PATHS, ("s", "g", 0), ("g", "d")], ids=str
+    )
+    @pytest.mark.parametrize(
+        "raw", ["x" * _LONG, "7" * 4000, ["x"] * _LONG], ids=["text", "digits", "list"]
+    )
+    def test_a_qr_refusal_is_short(self, path, raw):
+        """Every scalar the compact format reads, handed far too much."""
+        try:
+            parse_task("XCTSK:" + _mutated(_qr_payload(), path, raw))
+        except InvalidFormatError as exc:
+            assert len(str(exc)) < _LONGEST_MESSAGE
+
+    def test_a_z_of_too_many_numbers_is_not_repeated_in_full(self):
+        """A megabyte polyline came back whole behind "got 349525:"."""
+        payload = _qr_payload()
+        payload["t"][0]["z"] = encode_num(1) * _LONG
+
+        with pytest.raises(InvalidFormatError, match="must hold 3 or 4") as raised:
+            parse_task("XCTSK:" + json.dumps(payload))
+
+        assert len(str(raised.value)) < _LONGEST_MESSAGE
+
+    @pytest.mark.parametrize(
+        "mutate",
+        [
+            lambda d: d.update(version=int("7" * 4000)),
+            lambda d: d["turnpoints"][0].update(radius=1e308),
+            lambda d: d["turnpoints"][0].update(radius=-1e308),
+            lambda d: (
+                d.update(extensions=[{"id": "ACME"}]),
+                d["turnpoints"][0].update(extensions=[{"id": "x" * _LONG}]),
+            ),
+        ],
+        ids=["version", "radius", "negative-radius", "extension-id"],
+    )
+    def test_a_strict_refusal_is_short(self, mutate):
+        """A validation issue repeats a value too: a 309-digit radius, an id."""
+        data = json.loads(task_json())
+        mutate(data)
+
+        with pytest.raises(TaskValidationError) as raised:
+            parse_task(json.dumps(data), strict=True)
+
+        assert len(str(raised.value)) < _LONGEST_MESSAGE
+
+    def test_a_short_value_is_still_repeated_whole(self):
+        """The limit cuts the megabyte, not the word."""
+        with pytest.raises(InvalidFormatError, match="'RACE' is not a valid TaskType"):
+            parse_task(_mutated(BASE_TASK, ("taskType",), "RACE"))

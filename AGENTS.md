@@ -58,6 +58,7 @@ uv run pyxctsk distances task.xctsk --format text  # try the CLI
 - **Spec rules live in `model/validation.py`, not on `Task`.** They read a `TaskStructure`, which `Task.validate()` and `QRCodeTask.validate()` each present; validate what arrived, not its conversion.
 - **Parsing is lenient about structure and strict about scalars.** A negative radius, one larger than the earth or an unknown version still parses (`--strict` rejects it); a value of the wrong kind never does.
 - **Every library error descends from `exceptions.pyXCTSKError`.** The CLI catches one tuple of them; add new errors to the hierarchy.
+- **A message repeats an input value only through `exceptions.echo` (`model/codec.py`'s `describe` for a wire value), never `{value!r}`.** It cuts the value to 40 characters, so no message grows with its input: a 500 kB `taskType` once came back as a 500 kB error.
 - **`metadata.pyxctsk_version()` is the only source of the library version.**
 
 ### Distances

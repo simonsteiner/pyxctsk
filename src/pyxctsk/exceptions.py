@@ -21,6 +21,30 @@ QR_EXTRA_INSTALL = "pyxctsk[qr]"
 #: :class:`MissingXContestSupportError` names it.
 XCONTEST_EXTRA_INSTALL = "pyxctsk[xcontest]"
 
+#: Longest refused value repeated in a message; a 5 000-digit altitude is not
+#: worth repeating back in full, and a megabyte of text where a name was
+#: expected is not either.
+ECHO_LIMIT = 40
+
+
+def echo(value: object) -> str:
+    """Spell a refused value for a message: its ``repr``, cut to a fixed length.
+
+    Every message that repeats what the input held goes through here, so none
+    grows with its input. It lives in this leaf module because the errors
+    defined here spell their own messages, and every other module may import
+    it.
+
+    Args:
+        value: What was refused.
+
+    Returns:
+        str: Its ``repr``, whole when it has at most :data:`ECHO_LIMIT`
+        characters, else the start of it ending in ``...``.
+    """
+    text = repr(value)
+    return text if len(text) <= ECHO_LIMIT else text[: ECHO_LIMIT - 3] + "..."
+
 
 class pyXCTSKError(Exception):
     """Base exception for all pyxctsk errors."""
@@ -184,7 +208,8 @@ class InvalidTimeOfDayError(pyXCTSKError, ValueError):
 
     Attributes:
         time_str: The value that is not a time, as it arrived (usually a
-            string, but whatever the wire carried for one that is not).
+            string, but whatever the wire carried for one that is not). The
+            message repeats it through :func:`echo`, so cut short when long.
         reason: Why it is not one. Defaults to the spelling, the one reason
             the parser has.
     """
@@ -193,7 +218,7 @@ class InvalidTimeOfDayError(pyXCTSKError, ValueError):
         """Initialize with the value that is not a time, and why."""
         self.time_str = time_str
         self.reason = reason
-        super().__init__(f"invalid time {time_str!r}: {reason}")
+        super().__init__(f"invalid time {echo(time_str)}: {reason}")
 
 
 class MissingXContestSupportError(pyXCTSKError, ImportError):

@@ -10,6 +10,7 @@ Valid tasks read, convert and measure as in v0.8.0. What changes is input built 
 
 - **`parse_task(..., strict=True)` refuses a task with a radius over 20,037,508 m**, and `Task.validate()` and `QRCodeTask.validate()` report it as `RADIUS_OUT_OF_RANGE`. Code that expects `validate()` to return nothing for such a task, or that matches every `ValidationRule`, meets the new rule. Without `strict` the task reads as before, and measuring it still raises `UnmeasurableRouteError`.
 - **An `XCTSKZ:` payload that unpacks to more than 1 MiB is refused** as an `InvalidFormatError` from `parse_task` (`MalformedPayloadError` from `QRCodeTask.from_string` and `decompress_payload`). The largest task of the reference corpus is 5 kB.
+- **Code that matches the text of a refusal** finds a long value cut to 40 characters and ending in `...`, and a container, a boolean or a null named by its type where an enum was expected (`an array is not a valid TaskType`, where it read `['x'] is not a valid TaskType`). A string of 38 characters or fewer and a number of 40 or fewer read as before.
 
 ### Added
 
@@ -18,6 +19,7 @@ Valid tasks read, convert and measure as in v0.8.0. What changes is input built 
 ### Fixed
 
 - **An `XCTSKZ:` payload is unpacked within a bound, `pyxctsk.qrcode.task.MAX_UNPACKED_BYTES` (1 MiB).** zlib packs repeated bytes a thousandfold, and the payload was unpacked whole before anything asked whether it was a task: 270 kB of text became 200 MB and took half a gigabyte of memory. The stream is now unpacked up to one byte past the bound and no further.
+- **No refusal repeats more than 40 characters of the value it refused.** The number readers already cut a long value short; the enum readers (`taskType`, `earthModel`, a turnpoint, start or goal `type`), the QR `z` and `taskType` readers, the time-of-day error, the coordinate range check and the validation messages that repeat a radius, a version, a finish altitude or an extension `id` spelled it themselves. A 500 kB `taskType` came back as a 500,091-character message and a megabyte `z` came back whole. All of them now go through `pyxctsk.exceptions.echo`. `InvalidTimeOfDayError.time_str` still holds the value as it arrived.
 
 ## [v0.8.0] - 2026-12-12
 

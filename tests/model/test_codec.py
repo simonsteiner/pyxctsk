@@ -2,7 +2,8 @@
 
 import pytest
 
-from pyxctsk import MalformedPayloadError
+from pyxctsk import InvalidTimeOfDayError, MalformedPayloadError
+from pyxctsk.exceptions import ECHO_LIMIT, echo
 from pyxctsk.model.codec import (
     INTEGER,
     LATITUDE,
@@ -11,6 +12,7 @@ from pyxctsk.model.codec import (
     TEXT,
     TIME_OF_DAY,
     WHOLE_METRES,
+    describe,
     enum_codec,
     list_codec,
 )
@@ -122,6 +124,51 @@ class TestWireScalars:
         """
         with pytest.raises(TypeError):
             Value("label", "l")  # type: ignore[call-arg]
+
+
+class TestARefusedValueIsEchoedShort:
+    """One rule for repeating input in a message, in the leaf every module imports."""
+
+    def test_a_short_value_is_its_repr(self):
+        """Quotes included, so ``'5'`` and ``5`` stay apart."""
+        assert echo("RACE") == "'RACE'"
+        assert echo(5) == "5"
+
+    def test_a_long_value_is_cut_to_the_limit(self):
+        """And says it was cut."""
+        cut = echo("x" * 1_000_000)
+
+        assert len(cut) == ECHO_LIMIT
+        assert cut.endswith("...")
+
+    def test_a_value_at_the_limit_is_whole(self):
+        """The limit counts the repr, quotes and all."""
+        text = "x" * (ECHO_LIMIT - 2)
+
+        assert echo(text) == repr(text)
+
+    def test_a_container_is_named_by_its_type(self):
+        """A list of a million names is not repeated, short or long."""
+        assert describe(["x"] * 1_000_000) == "an array"
+        assert describe({"a": 1}) == "an object"
+
+    def test_an_enum_refusal_goes_through_it(self):
+        """``Enum``'s own message repeats the value in full."""
+        with pytest.raises(MalformedPayloadError) as raised:
+            enum_codec(TurnpointType).from_wire("N" * 1_000_000)
+
+        assert len(str(raised.value)) < 100
+        assert str(raised.value).endswith("is not a valid TurnpointType")
+
+    def test_a_time_refusal_goes_through_it_and_keeps_the_value(self):
+        """The message is short; the attribute still holds what arrived."""
+        long = "9" * 1_000_000
+
+        with pytest.raises(InvalidTimeOfDayError) as raised:
+            TIME_OF_DAY.from_wire(long)
+
+        assert len(str(raised.value)) < 100
+        assert raised.value.time_str == long
 
 
 class TestCodecs:

@@ -5,8 +5,9 @@ types may be arranged. Those rules live here rather than on ``Task`` so that
 adding one means editing a rule, not a method on the domain model, and so the
 model does not have to carry the vocabulary of its own diagnostics.
 
-This module imports only :mod:`~pyxctsk.model.enums`, never ``task`` itself, so there is
-no cycle: it is reached through :meth:`pyxctsk.Task.validate`.
+This module imports only :mod:`~pyxctsk.model.enums` and the leaf
+:mod:`~pyxctsk.exceptions`, never ``task`` itself, so there is no cycle: it is
+reached through :meth:`pyxctsk.Task.validate`.
 
 Validation is a report, not a gate. Parsing accepts structurally invalid tasks
 so a malformed file can still be read, inspected and converted; pass
@@ -32,6 +33,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Sequence
 
+from ..exceptions import echo
 from .enums import TaskType, TurnpointType
 
 if TYPE_CHECKING:
@@ -250,14 +252,14 @@ def _radius_issues(structure: TaskStructure) -> list[ValidationIssue]:
             issues.append(
                 ValidationIssue(
                     ValidationRule.NEGATIVE_RADIUS,
-                    f"turnpoint {i} has a negative radius ({radius})",
+                    f"turnpoint {i} has a negative radius ({echo(radius)})",
                 )
             )
         elif not radius <= MAX_RADIUS_M:
             issues.append(
                 ValidationIssue(
                     ValidationRule.RADIUS_OUT_OF_RANGE,
-                    f"turnpoint {i} has a radius of {radius} m, more than "
+                    f"turnpoint {i} has a radius of {echo(radius)} m, more than "
                     f"the {MAX_RADIUS_M:.0f} m that hold the whole earth",
                 )
             )
@@ -272,7 +274,7 @@ def _version_issues(structure: TaskStructure) -> list[ValidationIssue]:
         ValidationIssue(
             ValidationRule.UNKNOWN_VERSION,
             f"this format defines version {structure.expected_version}, "
-            f"the task declares {structure.version}",
+            f"the task declares {echo(structure.version)}",
         )
     ]
 
@@ -302,7 +304,7 @@ def _extension_issues(structure: TaskStructure) -> list[ValidationIssue]:
                     ValidationIssue(
                         ValidationRule.EXTENSION_REPEATS_ID,
                         f"turnpoint {i} repeats the extension id "
-                        f"{extension['id']!r}, which belongs to the root entry",
+                        f"{echo(extension['id'])}, which belongs to the root entry",
                     )
                 )
     return issues
@@ -335,7 +337,7 @@ def _elevated_goal_issues(structure: TaskStructure) -> list[ValidationIssue]:
                 ValidationRule.FINISH_ALTITUDE_OUT_OF_RANGE,
                 f"an elevated goal may sit 0 to {MAX_FINISH_ALTITUDE_M:.0f} m "
                 f"above the goal waypoint, the task declares "
-                f"{structure.finish_altitude}",
+                f"{echo(structure.finish_altitude)}",
             )
         )
 
