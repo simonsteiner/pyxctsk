@@ -21,6 +21,10 @@ Valid tasks read, convert and measure as in v0.8.0. What changes is input built 
 - **An `XCTSKZ:` payload is unpacked within a bound, `pyxctsk.qrcode.task.MAX_UNPACKED_BYTES` (1 MiB).** zlib packs repeated bytes a thousandfold, and the payload was unpacked whole before anything asked whether it was a task: 270 kB of text became 200 MB and took half a gigabyte of memory. The stream is now unpacked up to one byte past the bound and no further.
 - **No refusal repeats more than 40 characters of the value it refused.** The number readers already cut a long value short; the enum readers (`taskType`, `earthModel`, a turnpoint, start or goal `type`), the QR `z` and `taskType` readers, the time-of-day error, the coordinate range check and the validation messages that repeat a radius, a version, a finish altitude or an extension `id` spelled it themselves. A 500 kB `taskType` came back as a 500,091-character message and a megabyte `z` came back whole. All of them now go through `pyxctsk.exceptions.echo`. `InvalidTimeOfDayError.time_str` still holds the value as it arrived.
 
+### Documentation
+
+- **`Turnpoint.radius` says how a radius set in code is treated**: nothing rounds it, where reading a task rounds to a whole metre with a half upward. A caller building a task from stored numbers rounds with `pyxctsk.model.round_half_up` to get the task its file reads as; Python's `round` gives 400 for 400.5 where reading gives 401.
+
 ## [v0.8.0] - 2026-12-12
 
 ### Upgrading
