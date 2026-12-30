@@ -28,6 +28,14 @@ except ImportError:
     QR_CODE_SUPPORT = False
 
 
+#: The most pixels an image file may have to be read for a QR code. Reading
+#: costs about 12 bytes a pixel (decoding it, then the copies the detector
+#: makes), and the header that states the size is all a file needs to claim
+#: one: a blank PNG of 694 kB and 179 million pixels took 2 GB. A phone's
+#: 50-megapixel photo fits, at 0.6 GB.
+MAX_IMAGE_PIXELS = 64_000_000
+
+
 def _require_support(action: str) -> None:
     """Refuse, naming the extra, when the image dependencies are missing."""
     if not QR_CODE_SUPPORT:
@@ -91,14 +99,25 @@ def read_qrcode_image(image: "bytes | Image.Image") -> list[str]:
 
     Raises:
         MissingQRCodeSupportError: If the ``qr`` extra is not installed.
-        MalformedPayloadError: If the bytes are not an image Pillow can open.
+        MalformedPayloadError: If the bytes are not an image Pillow can open,
+            or are one of more than :data:`MAX_IMAGE_PIXELS` pixels. An image
+            the caller opened is theirs and is read whatever its size.
     """
     _require_support("reading a QR code image")
     if isinstance(image, (bytes, bytearray)):
         try:
-            image = Image.open(BytesIO(image))
-            image.load()
+            image = Image.open(BytesIO(image))  # reads the header, not the pixels
         except Exception as exc:  # Pillow raises a wide range here
+            raise MalformedPayloadError(f"not a readable image: {exc}") from exc
+        width, height = image.size
+        if width * height > MAX_IMAGE_PIXELS:
+            raise MalformedPayloadError(
+                f"the image is {width} x {height} pixels, more than the "
+                f"{MAX_IMAGE_PIXELS} a QR code is read from"
+            )
+        try:
+            image.load()
+        except Exception as exc:
             raise MalformedPayloadError(f"not a readable image: {exc}") from exc
     formats = zxingcpp.BarcodeFormats(zxingcpp.BarcodeFormat.QRCode)
     return [code.text for code in zxingcpp.read_barcodes(image, formats=formats)]

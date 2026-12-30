@@ -9,7 +9,12 @@ from pyxctsk import (
     MalformedPayloadError,
     parse_task,
 )
-from pyxctsk.qrcode.image import generate_qrcode_image, read_qrcode_image
+from pyxctsk.qrcode import image as image_module
+from pyxctsk.qrcode.image import (
+    MAX_IMAGE_PIXELS,
+    generate_qrcode_image,
+    read_qrcode_image,
+)
 from pyxctsk.qrcode.task import QRCodeTask
 
 # Use shared QR code test utilities
@@ -52,6 +57,37 @@ class TestReadingAnImage:
         """Pillow's many failure types become the library's one."""
         with pytest.raises(MalformedPayloadError, match="not a readable image"):
             read_qrcode_image(b"\x89PNG\r\n\x1a\n" + b"\x00" * 64)
+
+    def test_an_image_file_past_the_pixel_bound_is_refused(self):
+        """Its header says its size; 694 kB of blank PNG took 2 GB to read."""
+        side = 8000
+        assert side * (side + 1) > MAX_IMAGE_PIXELS >= side * side
+        buffer = BytesIO()
+        Image.new("1", (side, side + 1)).save(buffer, format="PNG")
+
+        with pytest.raises(MalformedPayloadError, match="8000 x 8001 pixels, more"):
+            read_qrcode_image(buffer.getvalue())
+        with pytest.raises(InvalidFormatError, match="8000 x 8001 pixels, more"):
+            parse_task(buffer.getvalue())
+
+    def test_the_pixel_bound_is_exact(self, monkeypatch):
+        """An image of exactly that many pixels is read, one of a pixel more is not."""
+        buffer = BytesIO()
+        generate_qrcode_image("XCTSK:hello", size=256).save(buffer, format="PNG")
+
+        monkeypatch.setattr(image_module, "MAX_IMAGE_PIXELS", 256 * 256)
+        assert read_qrcode_image(buffer.getvalue()) == ["XCTSK:hello"]
+
+        monkeypatch.setattr(image_module, "MAX_IMAGE_PIXELS", 256 * 256 - 1)
+        with pytest.raises(MalformedPayloadError, match="256 x 256 pixels, more"):
+            read_qrcode_image(buffer.getvalue())
+
+    def test_an_image_the_caller_opened_is_read_whatever_its_size(self, monkeypatch):
+        """They decoded it already; the bound is for bytes nobody has looked at."""
+        written = generate_qrcode_image("XCTSK:hello", size=256)
+        monkeypatch.setattr(image_module, "MAX_IMAGE_PIXELS", 1)
+
+        assert read_qrcode_image(written) == ["XCTSK:hello"]
 
     def test_a_malformed_payload_in_an_image_says_why(self):
         """The same reason the string reports inline, not "no QR code".
