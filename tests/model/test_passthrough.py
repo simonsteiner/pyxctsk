@@ -8,6 +8,7 @@ re-tested once per shape. The model-level round-trips live in
 
 import pytest
 
+from pyxctsk import MalformedPayloadError
 from pyxctsk.model.passthrough import (
     EXTENSIONS_KEY,
     QR_EXTENSIONS_KEY,
@@ -45,6 +46,29 @@ class TestReadPassthrough:
         extensions, _ = read_passthrough({"extensions": None}, KNOWN, EXTENSIONS_KEY)
 
         assert extensions == []
+
+    @pytest.mark.parametrize(
+        ("raw", "kind"),
+        [
+            (5, "a number"),
+            (1.5, "a number"),
+            (True, "a boolean"),
+            (False, "a boolean"),
+            (0, "a number"),
+            ("FOO", "a string"),
+            ("", "a string"),
+            ({"a": 1}, "an object"),
+            ({}, "an object"),
+        ],
+    )
+    @pytest.mark.parametrize("ext_key", [EXTENSIONS_KEY, QR_EXTENSIONS_KEY])
+    def test_extensions_that_are_no_array_are_refused(self, ext_key, raw, kind):
+        """A number raised ``TypeError``; text was read as its characters."""
+        with pytest.raises(MalformedPayloadError) as caught:
+            read_passthrough({ext_key: raw}, KNOWN | {ext_key}, ext_key)
+
+        assert caught.value.path == ext_key
+        assert caught.value.reason == f"expected an array, got {kind}"
 
     def test_returns_fresh_containers(self):
         """Mutating the result must not reach back into the parsed payload."""
