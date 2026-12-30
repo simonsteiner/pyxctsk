@@ -30,7 +30,7 @@ from pyxctsk.distance import (
 from pyxctsk.distance.earth import geodesic_distance
 from pyxctsk.distance.goal_line import GoalLine
 from pyxctsk.distance.speed_section import SpeedSection
-from pyxctsk.model.validation import ValidationRule
+from pyxctsk.model.validation import MAX_RADIUS_M, ValidationRule
 from tests.builders import race_to_goal_cylinder_task, task, turnpoint
 from tests.corpus import reference_task
 
@@ -316,7 +316,13 @@ class TestARouteThePlaneCannotHoldIsRefused:
                 for i, (lat, lon, radius) in enumerate(course)
             )
         )
-        assert unmeasurable.validate() == []
+        # Validation names a radius the earth cannot hold, and nothing else here:
+        # the plane's other refusals are not a rule a task breaks.
+        assert [issue.rule for issue in unmeasurable.validate()] == [
+            ValidationRule.RADIUS_OUT_OF_RANGE
+            for _, _, radius in course
+            if radius > MAX_RADIUS_M
+        ]
 
         with pytest.raises(UnmeasurableRouteError, match=cause) as raised:
             MeasuredTask.from_task(unmeasurable)
@@ -369,7 +375,13 @@ class TestACylinderPastTheFarSideOfTheEarthIsRefused:
             )
         )
         unmeasurable.earth_model = model
-        assert unmeasurable.validate() == []
+        # Validation names a radius the earth cannot hold, and nothing else here:
+        # the plane's other refusals are not a rule a task breaks.
+        assert [issue.rule for issue in unmeasurable.validate()] == [
+            ValidationRule.RADIUS_OUT_OF_RANGE
+            for _, _, radius in course
+            if radius > MAX_RADIUS_M
+        ]
 
         with pytest.raises(UnmeasurableRouteError, match="far side of the earth"):
             MeasuredTask.from_task(unmeasurable)

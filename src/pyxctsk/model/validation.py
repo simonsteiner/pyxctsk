@@ -46,6 +46,12 @@ FULL_FORMAT_VERSION = 1
 #: field is a height *above* the goal; a ground-level goal omits it entirely.
 MAX_FINISH_ALTITUDE_M = 1000.0
 
+#: The largest radius a cylinder can have, in metres: half the equator of the
+#: WGS84 ellipsoid (pi times its semi-major axis, 6 378 137 m). No two points
+#: are further apart on either earth model, so a larger cylinder holds the
+#: whole earth and has no boundary to touch.
+MAX_RADIUS_M = 20_037_508.0
+
 
 class ValidationRule(str, Enum):
     """The structural rules a task can break.
@@ -63,6 +69,10 @@ class ValidationRule(str, Enum):
         NEGATIVE_RADIUS (str): A cylinder cannot have a negative radius. Zero
             is legitimate: every XC/Waypoints turnpoint has it, and it means
             the point itself.
+        RADIUS_OUT_OF_RANGE (str): A cylinder's radius is larger than
+            :data:`MAX_RADIUS_M`, beyond which it holds the whole earth and
+            has no boundary to touch. Reading accepts one, and measuring it
+            raises :class:`~pyxctsk.exceptions.UnmeasurableRouteError`.
         UNKNOWN_VERSION (str): The task declares a version this format does not
             define.
         EXTENSION_WITHOUT_ROOT (str): "Turnpoint extensions must be in the same
@@ -82,6 +92,7 @@ class ValidationRule(str, Enum):
     SPECIAL_NOT_ONCE = "SPECIAL_NOT_ONCE"
     SSS_AFTER_ESS = "SSS_AFTER_ESS"
     NEGATIVE_RADIUS = "NEGATIVE_RADIUS"
+    RADIUS_OUT_OF_RANGE = "RADIUS_OUT_OF_RANGE"
     UNKNOWN_VERSION = "UNKNOWN_VERSION"
     EXTENSION_WITHOUT_ROOT = "EXTENSION_WITHOUT_ROOT"
     EXTENSION_REPEATS_ID = "EXTENSION_REPEATS_ID"
@@ -229,15 +240,28 @@ def _radius_issues(structure: TaskStructure) -> list[ValidationIssue]:
 
     Zero is not one of them: an XC/Waypoints turnpoint has radius 0, and the
     optimizer reads that as the point itself.
+
+    The upper bound is written ``not radius <= MAX_RADIUS_M`` so that a ``NaN``
+    or an infinity, which only a task built in code can hold, is reported too.
     """
-    return [
-        ValidationIssue(
-            ValidationRule.NEGATIVE_RADIUS,
-            f"turnpoint {i} has a negative radius ({radius})",
-        )
-        for i, radius in enumerate(structure.radii)
-        if radius < 0
-    ]
+    issues = []
+    for i, radius in enumerate(structure.radii):
+        if radius < 0:
+            issues.append(
+                ValidationIssue(
+                    ValidationRule.NEGATIVE_RADIUS,
+                    f"turnpoint {i} has a negative radius ({radius})",
+                )
+            )
+        elif not radius <= MAX_RADIUS_M:
+            issues.append(
+                ValidationIssue(
+                    ValidationRule.RADIUS_OUT_OF_RANGE,
+                    f"turnpoint {i} has a radius of {radius} m, more than "
+                    f"the {MAX_RADIUS_M:.0f} m that hold the whole earth",
+                )
+            )
+    return issues
 
 
 def _version_issues(structure: TaskStructure) -> list[ValidationIssue]:

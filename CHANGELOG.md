@@ -6,9 +6,14 @@ All notable changes to this project will be documented in this file.
 
 ### Upgrading
 
-Valid tasks read, convert and measure as in v0.8.0. What changes is input built to cost a reader something.
+Valid tasks read, convert and measure as in v0.8.0. What changes is input built to cost a reader something, and what `validate()` says about a radius.
 
+- **`parse_task(..., strict=True)` refuses a task with a radius over 20,037,508 m**, and `Task.validate()` and `QRCodeTask.validate()` report it as `RADIUS_OUT_OF_RANGE`. Code that expects `validate()` to return nothing for such a task, or that matches every `ValidationRule`, meets the new rule. Without `strict` the task reads as before, and measuring it still raises `UnmeasurableRouteError`.
 - **An `XCTSKZ:` payload that unpacks to more than 1 MiB is refused** as an `InvalidFormatError` from `parse_task` (`MalformedPayloadError` from `QRCodeTask.from_string` and `decompress_payload`). The largest task of the reference corpus is 5 kB.
+
+### Added
+
+- **`ValidationRule.RADIUS_OUT_OF_RANGE`: a cylinder's radius is larger than `MAX_RADIUS_M`** (`pyxctsk.model.validation`), half the WGS84 equator, past which a cylinder holds the whole earth and has no boundary to touch. A file with a radius of `1e308` read, validated clean and was refused only when measured, so an application that stores tasks had to state the bound itself. It also reports a `NaN` or an infinite radius, which only a task built in code can hold.
 
 ### Fixed
 
