@@ -194,6 +194,22 @@ class TestNumericEdgeCases:
 
         assert round_half_up(value) == expected
 
+    @pytest.mark.parametrize("stored", [400.5, 401.5, 1004.9999999999999])
+    def test_a_radius_rounded_in_code_is_the_one_its_file_reads_as(self, stored):
+        """What a caller building a task from stored numbers has to match.
+
+        Nothing rounds a radius set in code, and Python's ``round`` gives 400
+        for 400.5 where reading gives 401, so a task rebuilt from a database
+        column measured a metre off the same task read from its file.
+        """
+        from pyxctsk.model import round_half_up
+
+        turnpoints = json.loads(json.dumps(BASE_TASK["turnpoints"]))
+        turnpoints[0]["radius"] = stored
+        read = Task.from_json(task_json(turnpoints=turnpoints))
+
+        assert read.turnpoints[0].radius == round_half_up(stored)
+
 
 class TestTaskTypeValue:
     """Finding 10: ``taskType`` in the competition format is only "CLASSIC".

@@ -10,12 +10,15 @@ These test the rules where they live. The adapters keep their own tests: this
 file is about what a structure has to say, not about how a format says it.
 """
 
+import math
+
 import pytest
 
 from pyxctsk import GoalType, TaskType, TurnpointType
 from pyxctsk.model.validation import (
     FULL_FORMAT_VERSION,
     MAX_FINISH_ALTITUDE_M,
+    MAX_RADIUS_M,
     TaskStructure,
     ValidationRule,
     validate_structure,
@@ -156,6 +159,95 @@ class TestRadii:
         )
 
         assert ValidationRule.NEGATIVE_RADIUS not in rules_of(built)
+
+    @pytest.mark.parametrize(
+        "radius",
+        [
+            MAX_RADIUS_M + 1,
+            25_000_000,
+            1e308,
+            10**300,
+            pytest.param(10**5000, id="too-long-to-spell"),
+            float("inf"),
+            float("nan"),
+        ],
+    )
+    def test_a_radius_the_earth_cannot_hold_is_reported(self, radius):
+        """Past half the equator a cylinder holds everything and touches nothing.
+
+        A file with radius 1e308 read, validated clean and was refused only
+        when measured, so an application that stores tasks had to state the
+        bound itself. A ``NaN``, an infinity or an integer too long to spell,
+        which a task built in code can hold, is no size either.
+        """
+        built = structure(
+            TurnpointType.TAKEOFF,
+            TurnpointType.SSS,
+            TurnpointType.ESS,
+            radii=[400.0, radius, 400.0],
+        )
+
+        assert rules_of(built) == [ValidationRule.RADIUS_OUT_OF_RANGE]
+
+    def test_a_radius_that_is_not_a_number_says_so(self):
+        """Not "a radius of nan m, more than the 20037508 m"."""
+        built = structure(
+            TurnpointType.TAKEOFF,
+            TurnpointType.SSS,
+            TurnpointType.ESS,
+            radii=[400.0, float("nan"), 400.0],
+        )
+
+        assert [str(issue) for issue in validate_structure(built)] == [
+            "turnpoint 1 has a radius that is not a number"
+        ]
+
+    def test_an_infinity_is_on_one_side_or_the_other(self):
+        """Negative infinity is a negative radius, as any other is."""
+        built = structure(
+            TurnpointType.TAKEOFF,
+            TurnpointType.SSS,
+            TurnpointType.ESS,
+            radii=[float("-inf"), float("inf"), 400.0],
+        )
+
+        assert rules_of(built) == [
+            ValidationRule.NEGATIVE_RADIUS,
+            ValidationRule.RADIUS_OUT_OF_RANGE,
+        ]
+
+    def test_the_takeoff_is_held_to_it_too(self):
+        """A route never touches a takeoff's radius, and it is still no size."""
+        built = structure(
+            TurnpointType.TAKEOFF,
+            TurnpointType.SSS,
+            TurnpointType.ESS,
+            radii=[25_000_000, 400.0, 400.0],
+        )
+
+        assert rules_of(built) == [ValidationRule.RADIUS_OUT_OF_RANGE]
+
+    @pytest.mark.parametrize("radius", [MAX_RADIUS_M, 400_000, 6_371_000])
+    def test_a_radius_the_earth_holds_is_valid(self, radius):
+        """The bound is the earth's, not a guess at what a task setter means.
+
+        A 400 km exit cylinder is flown; a hemisphere is odd and still a
+        cylinder with a boundary.
+        """
+        built = structure(
+            TurnpointType.TAKEOFF,
+            TurnpointType.SSS,
+            TurnpointType.ESS,
+            radii=[400.0, radius, 400.0],
+        )
+
+        assert rules_of(built) == []
+
+    def test_the_bound_is_half_the_wgs84_equator(self):
+        """An upper bound: no two points on either earth are that far apart."""
+        assert MAX_RADIUS_M == pytest.approx(math.pi * 6_378_137, abs=1.0)
+        assert MAX_RADIUS_M > math.pi * 6_371_000  # the FAI sphere's half
+        assert MAX_RADIUS_M > 20_003_931.5  # WGS84's farthest pair, pole to pole
 
 
 class TestTheVersionIsCarried:

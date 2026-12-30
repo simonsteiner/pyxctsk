@@ -10,7 +10,7 @@ import json
 import math
 from typing import Any, Iterator, Literal, Mapping
 
-from ..exceptions import MalformedPayloadError, NotJsonError
+from ..exceptions import ECHO_LIMIT, MalformedPayloadError, NotJsonError, shorten
 
 
 def json_type(value: Any) -> str:
@@ -54,13 +54,23 @@ MAX_NESTING = 100
 
 
 def _segment(key: object) -> str:
-    """Spell a key for a path, escaping what the console could not print."""
-    text = str(key)
-    try:
-        text.encode("utf-8")
-    except UnicodeEncodeError:
-        return text.encode("unicode_escape").decode("ascii")
-    return text
+    """Spell a key for a path, escaping what a console should not print.
+
+    A key is input too. A lone surrogate cannot be printed at all, and a
+    control character can: a line break in a key put the input's own text on
+    a line of its own in the refusal, and an escape sequence reached the
+    terminal. Both are spelled as their escapes, other text as it is.
+
+    Cut short when long: an unknown key of 500 kB came back whole in the path
+    of the refusal about its value.
+    """
+    head = str(key)[: ECHO_LIMIT + 1]  # one past the limit, so the cut still shows
+    return shorten(
+        "".join(
+            char if char.isprintable() else char.encode("unicode_escape").decode()
+            for char in head
+        )
+    )
 
 
 def _children(

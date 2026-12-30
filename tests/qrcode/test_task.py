@@ -1,15 +1,20 @@
 """Tests for the QR task: field order, the spec example, waypoints and the shape."""
 
+import base64
 import json
+import zlib
 
 import pytest
 
 from pyxctsk import (
+    InvalidFormatError,
+    MalformedPayloadError,
     TaskType,
     TurnpointType,
+    parse_task,
 )
 from pyxctsk.qrcode.models import QRCodeTurnpoint
-from pyxctsk.qrcode.task import QRCodeTask
+from pyxctsk.qrcode.task import MAX_UNPACKED_BYTES, QRCodeTask, decompress_payload
 from tests.corpus import reference_tasks
 
 
@@ -353,3 +358,80 @@ class TestAnUnreadableSectionIsCarriedNotEaten:
         from pyxctsk.model.shape import NUMBER, OPTIONAL, Value
 
         assert Value("goal", "g", NUMBER, OPTIONAL).unread({"g": 7}) == ()
+
+
+def _packed(data: bytes) -> str:
+    """An ``XCTSKZ:`` body holding ``data``."""
+    return base64.b64encode(zlib.compress(data, 9)).decode("ascii")
+
+
+class TestAnXctskzPayloadUnpacksWithinABound:
+    """zlib packs repeated bytes a thousandfold, so the unpacking is bounded.
+
+    270 kB of ``XCTSKZ:`` text unpacked to 200 MB, and took half a gigabyte of
+    memory, before anything asked whether it was a task. A QR code holds under
+    3 kB.
+    """
+
+    def test_a_payload_at_the_bound_unpacks(self):
+        """The bound refuses what is past it, not what reaches it."""
+        assert len(decompress_payload(_packed(b" " * MAX_UNPACKED_BYTES))) == (
+            MAX_UNPACKED_BYTES
+        )
+
+    def test_a_payload_one_byte_past_the_bound_is_refused(self):
+        """And says how much it would have taken."""
+        payload = _packed(b" " * (MAX_UNPACKED_BYTES + 1))
+
+        with pytest.raises(
+            MalformedPayloadError,
+            match=f"unpacks to more than {MAX_UNPACKED_BYTES} bytes",
+        ):
+            decompress_payload(payload)
+
+    def test_a_payload_built_to_unpack_to_gigabytes_is_refused_as_this_format(self):
+        """Through the front door, as an unreadable ``XCTSKZ:``, not a crash."""
+        bomb = "XCTSKZ:" + _packed(b" " * (64 * MAX_UNPACKED_BYTES))
+
+        with pytest.raises(InvalidFormatError, match="recognized XCTSKZ: .*unpacks to"):
+            parse_task(bomb)
+
+    def test_a_truncated_stream_is_still_refused(self):
+        """Unpacking in a bound must not start accepting half a stream."""
+        whole = zlib.compress(b'{"taskType": "CLASSIC"}')
+        cut = base64.b64encode(whole[:-4]).decode("ascii")
+
+        with pytest.raises(MalformedPayloadError, match="not a zlib stream"):
+            decompress_payload(cut)
+
+    def test_unpacking_stops_at_the_bound(self):
+        """Refusing after unpacking it all would bound nothing.
+
+        A stream four times the bound whose checksum is wrong: unpacked whole
+        it fails that check, and stopped at the bound it never gets there.
+        """
+        stream = bytearray(zlib.compress(b" " * (4 * MAX_UNPACKED_BYTES), 9))
+        stream[-4:] = bytes(byte ^ 0xFF for byte in stream[-4:])
+        payload = base64.b64encode(bytes(stream)).decode("ascii")
+
+        with pytest.raises(MalformedPayloadError, match="unpacks to more than"):
+            decompress_payload(payload)
+
+    def test_a_truncated_stream_keeps_its_wording(self):
+        """The message a caller may have matched did not change."""
+        cut = base64.b64encode(zlib.compress(b"{}")[:-4]).decode("ascii")
+
+        with pytest.raises(
+            MalformedPayloadError,
+            match="not a zlib stream: Error -5 while decompressing data: "
+            "incomplete or truncated stream$",
+        ):
+            decompress_payload(cut)
+
+    def test_every_corpus_task_is_far_below_the_bound(self):
+        """The bound is a hundred times what a task needs, not a tight fit."""
+        longest = max(
+            reference.xctsk_path.stat().st_size for reference in reference_tasks()
+        )
+
+        assert longest * 100 < MAX_UNPACKED_BYTES

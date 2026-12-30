@@ -42,6 +42,7 @@ from ..model.shape import (
     Optionality,
     Shape,
     Value,
+    describe,
     dump_json,
     list_codec,
     load_json,
@@ -72,6 +73,13 @@ QR_CODE_SCHEME = "XCTSK:"
 # encoding." Reading both is mandatory; which one we write is the caller's
 # choice, and XCTSK: stays the default so existing output is unchanged.
 QR_CODE_SCHEME_COMPRESSED = "XCTSKZ:"
+
+#: The most an ``XCTSKZ:`` payload may unpack to, in bytes. A QR code holds
+#: under 3 kB and the largest task of the reference corpus is 5 kB of
+#: JSON, while zlib packs repeated bytes a thousandfold: without a bound,
+#: 270 kB of text unpacked to 200 MB before anything looked at it. A constant
+#: with no setting, as the JSON nesting bound is.
+MAX_UNPACKED_BYTES = 1024 * 1024
 QR_CODE_TASK_VERSION = 2
 
 
@@ -90,6 +98,10 @@ def compress_payload(json_str: str) -> str:
 def decompress_payload(payload: str) -> str:
     """Decompress an ``XCTSKZ:`` body back to task JSON.
 
+    Never past :data:`MAX_UNPACKED_BYTES`: the stream is unpacked up to one
+    byte beyond the limit and no further, so a payload built to unpack to
+    gigabytes costs what a megabyte does.
+
     Args:
         payload: The base64-encoded zlib stream that followed ``XCTSKZ:``.
 
@@ -97,8 +109,8 @@ def decompress_payload(payload: str) -> str:
         str: The decompressed task JSON.
 
     Raises:
-        MalformedPayloadError: If the payload is not valid base64 or not a
-            zlib stream.
+        MalformedPayloadError: If the payload is not valid base64, not a zlib
+            stream, or unpacks to more than :data:`MAX_UNPACKED_BYTES`.
     """
     try:
         raw = base64.b64decode(payload, validate=True)
@@ -107,9 +119,27 @@ def decompress_payload(payload: str) -> str:
             f"XCTSKZ payload is not valid base64: {exc}"
         ) from exc
 
+    stream = zlib.decompressobj()
     try:
-        return zlib.decompress(raw).decode("utf-8")
-    except (zlib.error, UnicodeDecodeError) as exc:
+        unpacked = stream.decompress(raw, MAX_UNPACKED_BYTES + 1)
+    except zlib.error as exc:
+        raise MalformedPayloadError(
+            f"XCTSKZ payload is not a zlib stream: {exc}"
+        ) from exc
+    if len(unpacked) > MAX_UNPACKED_BYTES:
+        raise MalformedPayloadError(
+            f"XCTSKZ payload unpacks to more than {MAX_UNPACKED_BYTES} bytes"
+        )
+    if not stream.eof:
+        # The words ``zlib.decompress`` has for it, which this replaced.
+        raise MalformedPayloadError(
+            "XCTSKZ payload is not a zlib stream: Error -5 while decompressing "
+            "data: incomplete or truncated stream"
+        )
+
+    try:
+        return unpacked.decode("utf-8")
+    except UnicodeDecodeError as exc:
         raise MalformedPayloadError(
             f"XCTSKZ payload is not a zlib stream: {exc}"
         ) from exc
@@ -373,7 +403,7 @@ class _CompetitionTaskType(Field):
             return {"task_type": TaskType.CLASSIC}
         if raw in ("WAYPOINTS", "W"):
             return {"task_type": TaskType.WAYPOINTS}
-        raise MalformedPayloadError(f"{raw!r} is not a valid TaskType")
+        raise MalformedPayloadError(f"{describe(raw)} is not a valid TaskType")
 
     def write(self, obj: Any, result: MutableMapping[str, Any]) -> None:
         """Write the only value this shape defines."""

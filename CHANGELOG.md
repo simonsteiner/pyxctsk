@@ -4,6 +4,40 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Upgrading
+
+Valid tasks read, convert and measure as in v0.8.0. What changes is input built to cost a reader something, and what `validate()` says about a radius.
+
+- **`parse_task(..., strict=True)` refuses a task with a radius over 20,037,508 m**, on any turnpoint, the takeoff included, and `Task.validate()` and `QRCodeTask.validate()` report it as `RADIUS_OUT_OF_RANGE`. Code that expects `validate()` to return nothing for such a task, or that matches every `ValidationRule`, meets the new rule. Without `strict` the task reads as before, and measuring is unchanged: a route that has to touch such a cylinder still raises `UnmeasurableRouteError`.
+- **An `XCTSKZ:` payload that unpacks to more than 1 MiB is refused** as an `InvalidFormatError` from `parse_task` (`MalformedPayloadError` from `QRCodeTask.from_string` and `decompress_payload`). The largest task of the reference corpus is 5 kB.
+- **`extensions` (`x` in the QR format) that is not an array or null is refused**, at the root and on a turnpoint, as `expected an array, got a string`. Text was read as the list of its characters and an object as the list of its keys; `""`, `0`, `false` and `{}` were read as no extensions. No file of the reference corpus has one.
+- **An image file of more than 64,000,000 pixels is refused** by `parse_task` and `read_qrcode_image` (`pyxctsk.qrcode.image.MAX_IMAGE_PIXELS`), before its pixels are decoded. A phone's 50-megapixel photo is read; scale a larger one down, or open it with Pillow and pass the image, which is read whatever its size.
+- **Code that matches the text of a refusal** finds a long value cut to 40 characters and ending in `...`, and a container, a boolean or a null named by its type where an enum was expected (`an array is not a valid TaskType`, where it read `['x'] is not a valid TaskType`). A value whose `repr` has 40 characters or fewer reads as before. `str()` of a `TaskValidationError` spells out its first five issues and counts the rest (`...; and 29895 more`); `.issues` still holds them all.
+
+### Added
+
+- **`ValidationRule.RADIUS_OUT_OF_RANGE`: a cylinder's radius is larger than `MAX_RADIUS_M`** (`pyxctsk.model.validation`), half the WGS84 equator. That is an upper bound for both earth models (their farthest points are 20,003,931 m and 20,015,087 m apart), past which a cylinder holds the whole earth and has no boundary. A file with a radius of `1e308` read, validated clean and was refused only when measured, so an application that stores tasks had to state the bound itself. It is not a bound on what can be measured: the plane a route is solved in refuses cylinders well below it, as before. The rule also reports a `NaN` or a positive infinity, which only a task built in code can hold.
+- **`pyxctsk.exceptions.echo`, `shorten`, `ECHO_LIMIT`, `PATH_LIMIT` and `ISSUES_SHOWN`**, the one rule for how much of its input a message repeats, and `pyxctsk.model.codec.describe` (was the private `_describe`), which names a wire value through it.
+
+### Changed
+
+- **`enum_codec` takes an `Enum` class** (`type[Enum]`, was any callable) and raises `MalformedPayloadError` itself, with the `ValueError` as its cause.
+
+### Fixed
+
+- **An `XCTSKZ:` payload is unpacked within a bound, `pyxctsk.qrcode.task.MAX_UNPACKED_BYTES` (1 MiB).** zlib packs repeated bytes a thousandfold, and the payload was unpacked whole before anything asked whether it was a task: 270 kB of text became 200 MB and took half a gigabyte of memory. The stream is now unpacked up to one byte past the bound and no further.
+- **No refusal repeats more than 40 characters of the value it refused.** The number readers already cut a long value short; the enum readers (`taskType`, `earthModel`, a turnpoint, start or goal `type`), the QR `z` and `taskType` readers, the time-of-day error, the coordinate range check and the validation messages that repeat a radius, a version, a finish altitude or an extension `id` spelled it themselves. A 500 kB `taskType` came back as a 500,091-character message and a megabyte `z` came back whole. All of them now go through `pyxctsk.exceptions.echo`. `InvalidTimeOfDayError.time_str` still holds the value as it arrived.
+- **A long key is cut to 40 characters in the path of a refusal.** An unknown key of 500 kB whose value could not be written (`1e999`, a lone surrogate) came back whole as the location.
+- **A path in a refusal is spelled within 120 characters and without control characters.** Each key was cut, but a document nests a hundred deep: 99 objects under long keys gave a path of 4,000 characters. The message keeps the path's end, which names the value, and `MalformedPayloadError.path` keeps all of it. A line break in an unknown key put the input's own text on a line of its own in the CLI's refusal, and an escape sequence reached the terminal; both are now spelled as their escapes (`a\nERROR`), as a lone surrogate already was.
+- **An image is refused by its pixel count before it is decoded.** The header states the size, and reading costs about 12 bytes a pixel: a blank PNG of 694 kB and 179 million pixels took 3.1 s and 2.1 GB before it was refused as carrying no code. Pillow itself refuses only above 178,956,970 pixels.
+- **`extensions` that is a number no longer raises a bare `TypeError`** from `parse_task` (a traceback from the CLI) when it sits at the root of a task; on a turnpoint it was already a `MalformedPayloadError`. It is refused with the other values that are no array (see Upgrading).
+- **`echo` names a list or a dict it cannot spell with the right article** (`a list too long to spell`, was `an list`).
+- **`TaskValidationError`'s message does not grow with the task.** It joined every issue, and a task can break one rule at every turnpoint: 20,000 turnpoints with a negative radius gave an 868,935-character message.
+
+### Documentation
+
+- **`Turnpoint.radius` says how a radius set in code is treated**: nothing rounds it, where reading a task rounds to a whole metre with a half upward. A caller building a task from stored numbers rounds with `pyxctsk.model.round_half_up` to get the task its file reads as; Python's `round` gives 400 for 400.5 where reading gives 401.
+
 ## [v0.8.0] - 2026-12-12
 
 ### Upgrading

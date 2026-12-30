@@ -5,8 +5,9 @@ types may be arranged. Those rules live here rather than on ``Task`` so that
 adding one means editing a rule, not a method on the domain model, and so the
 model does not have to carry the vocabulary of its own diagnostics.
 
-This module imports only :mod:`~pyxctsk.model.enums`, never ``task`` itself, so there is
-no cycle: it is reached through :meth:`pyxctsk.Task.validate`.
+This module imports only :mod:`~pyxctsk.model.enums` and the leaf
+:mod:`~pyxctsk.exceptions`, never ``task`` itself, so there is no cycle: it is
+reached through :meth:`pyxctsk.Task.validate`.
 
 Validation is a report, not a gate. Parsing accepts structurally invalid tasks
 so a malformed file can still be read, inspected and converted; pass
@@ -28,10 +29,12 @@ Widening that input from "the turnpoint roles" to a whole structure is what
 let four later rules reach both formats without either adapter being touched.
 """
 
+import math
 from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Sequence
 
+from ..exceptions import echo
 from .enums import TaskType, TurnpointType
 
 if TYPE_CHECKING:
@@ -45,6 +48,15 @@ FULL_FORMAT_VERSION = 1
 #: be increased up to 1000 m for each task." Zero is the floor because the
 #: field is a height *above* the goal; a ground-level goal omits it entirely.
 MAX_FINISH_ALTITUDE_M = 1000.0
+
+#: An upper bound on a cylinder's radius, in metres, for both earth models:
+#: half the equator of the WGS84 ellipsoid (pi times its semi-major axis,
+#: 6 378 137 m). The two farthest points are 20 003 931 m apart on WGS84 and
+#: 20 015 087 m on the FAI sphere, so a cylinder larger than this holds the
+#: whole earth on either and has no boundary. It is a bound on what a radius
+#: can be, not on what can be measured: the plane a route is solved in refuses
+#: cylinders well below it.
+MAX_RADIUS_M = 20_037_508.0
 
 
 class ValidationRule(str, Enum):
@@ -63,6 +75,12 @@ class ValidationRule(str, Enum):
         NEGATIVE_RADIUS (str): A cylinder cannot have a negative radius. Zero
             is legitimate: every XC/Waypoints turnpoint has it, and it means
             the point itself.
+        RADIUS_OUT_OF_RANGE (str): A cylinder's radius is larger than
+            :data:`MAX_RADIUS_M`, beyond which it holds the whole earth and
+            has no boundary, or is not a number (a ``NaN``, which only a task
+            built in code can hold). Reading accepts the first. Every role is
+            held to it, the takeoff included, whose radius a route never
+            touches: no role makes such a size mean one.
         UNKNOWN_VERSION (str): The task declares a version this format does not
             define.
         EXTENSION_WITHOUT_ROOT (str): "Turnpoint extensions must be in the same
@@ -82,6 +100,7 @@ class ValidationRule(str, Enum):
     SPECIAL_NOT_ONCE = "SPECIAL_NOT_ONCE"
     SSS_AFTER_ESS = "SSS_AFTER_ESS"
     NEGATIVE_RADIUS = "NEGATIVE_RADIUS"
+    RADIUS_OUT_OF_RANGE = "RADIUS_OUT_OF_RANGE"
     UNKNOWN_VERSION = "UNKNOWN_VERSION"
     EXTENSION_WITHOUT_ROOT = "EXTENSION_WITHOUT_ROOT"
     EXTENSION_REPEATS_ID = "EXTENSION_REPEATS_ID"
@@ -224,20 +243,54 @@ def _turnpoint_role_issues(structure: TaskStructure) -> list[ValidationIssue]:
     return issues
 
 
+def _is_nan(number: float) -> bool:
+    """Whether ``number`` is a ``NaN``.
+
+    ``math.isnan`` turns an ``int`` into a ``float`` first and raises on one
+    too long for that, which is a number all the same.
+    """
+    try:
+        return math.isnan(number)
+    except OverflowError:
+        return False
+
+
 def _radius_issues(structure: TaskStructure) -> list[ValidationIssue]:
     """Return issues about impossible cylinder sizes.
 
     Zero is not one of them: an XC/Waypoints turnpoint has radius 0, and the
     optimizer reads that as the point itself.
+
+    A ``NaN``, which only a task built in code can hold, compares false with
+    everything, so it is asked for first. An infinity is then on one side of
+    the range or the other.
     """
-    return [
-        ValidationIssue(
-            ValidationRule.NEGATIVE_RADIUS,
-            f"turnpoint {i} has a negative radius ({radius})",
-        )
-        for i, radius in enumerate(structure.radii)
-        if radius < 0
-    ]
+    issues = []
+    for i, radius in enumerate(structure.radii):
+        if _is_nan(radius):
+            issues.append(
+                ValidationIssue(
+                    ValidationRule.RADIUS_OUT_OF_RANGE,
+                    f"turnpoint {i} has a radius that is not a number",
+                )
+            )
+        elif radius < 0:
+            issues.append(
+                ValidationIssue(
+                    ValidationRule.NEGATIVE_RADIUS,
+                    f"turnpoint {i} has a negative radius ({echo(radius)})",
+                )
+            )
+        elif radius > MAX_RADIUS_M:
+            issues.append(
+                ValidationIssue(
+                    ValidationRule.RADIUS_OUT_OF_RANGE,
+                    f"turnpoint {i} has a radius larger than the "
+                    f"{MAX_RADIUS_M:.0f} m that hold the whole earth "
+                    f"({echo(radius)})",
+                )
+            )
+    return issues
 
 
 def _version_issues(structure: TaskStructure) -> list[ValidationIssue]:
@@ -248,7 +301,7 @@ def _version_issues(structure: TaskStructure) -> list[ValidationIssue]:
         ValidationIssue(
             ValidationRule.UNKNOWN_VERSION,
             f"this format defines version {structure.expected_version}, "
-            f"the task declares {structure.version}",
+            f"the task declares {echo(structure.version)}",
         )
     ]
 
@@ -278,7 +331,7 @@ def _extension_issues(structure: TaskStructure) -> list[ValidationIssue]:
                     ValidationIssue(
                         ValidationRule.EXTENSION_REPEATS_ID,
                         f"turnpoint {i} repeats the extension id "
-                        f"{extension['id']!r}, which belongs to the root entry",
+                        f"{echo(extension['id'])}, which belongs to the root entry",
                     )
                 )
     return issues
@@ -311,7 +364,7 @@ def _elevated_goal_issues(structure: TaskStructure) -> list[ValidationIssue]:
                 ValidationRule.FINISH_ALTITUDE_OUT_OF_RANGE,
                 f"an elevated goal may sit 0 to {MAX_FINISH_ALTITUDE_M:.0f} m "
                 f"above the goal waypoint, the task declares "
-                f"{structure.finish_altitude}",
+                f"{echo(structure.finish_altitude)}",
             )
         )
 

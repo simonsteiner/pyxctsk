@@ -21,6 +21,61 @@ QR_EXTRA_INSTALL = "pyxctsk[qr]"
 #: :class:`MissingXContestSupportError` names it.
 XCONTEST_EXTRA_INSTALL = "pyxctsk[xcontest]"
 
+#: Longest piece of input repeated in a message; a 5 000-digit altitude is not
+#: worth repeating back in full, and a megabyte of text where a name was
+#: expected is not either.
+ECHO_LIMIT = 40
+
+#: How many issues :class:`TaskValidationError` spells out in its message. A
+#: task can break one rule at every turnpoint, so a message that listed them
+#: all grew with the task: 29 900 turnpoints gave 2.9 MB of it.
+ISSUES_SHOWN = 5
+
+
+#: Longest path a :class:`MalformedPayloadError` spells in its message. Each
+#: key in one is cut to :data:`ECHO_LIMIT`, but a document may nest a hundred
+#: deep: 99 objects under long keys gave a path of 4 000 characters. Three cut
+#: keys fit; of a longer path the end is kept, which names the value.
+PATH_LIMIT = 120
+
+
+def shorten(text: str) -> str:
+    """Cut a piece of input to :data:`ECHO_LIMIT` characters for a message.
+
+    Args:
+        text: What the input held, already spelled.
+
+    Returns:
+        str: The text, whole when it has at most :data:`ECHO_LIMIT`
+        characters, else the start of it ending in ``...``.
+    """
+    return text if len(text) <= ECHO_LIMIT else text[: ECHO_LIMIT - 3] + "..."
+
+
+def echo(value: object) -> str:
+    """Spell a refused value for a message: its ``repr``, cut to a fixed length.
+
+    Every message that repeats what the input held goes through here or
+    through :func:`shorten`, so none grows with its input. They live in this
+    leaf module because the errors defined here spell their own messages, and
+    every other module may import them.
+
+    Args:
+        value: What was refused.
+
+    Returns:
+        str: Its ``repr`` through :func:`shorten`. An integer Python will not
+        spell (more than 4 300 digits, which only a task built in code can
+        hold) is named by its type.
+    """
+    try:
+        text = repr(value)
+    except ValueError:  # int -> str past sys.get_int_max_str_digits()
+        kind = type(value).__name__
+        article = "an" if kind[:1] in ("a", "e", "i", "o", "u") else "a"
+        return f"{article} {kind} too long to spell"
+    return shorten(text)
+
 
 class pyXCTSKError(Exception):
     """Base exception for all pyxctsk errors."""
@@ -50,8 +105,11 @@ class TaskValidationError(pyXCTSKError):
     violation without matching on the English message, so this is typed:
     ``except TaskValidationError as e: e.issues[0].rule`` type-checks. The
     import is under ``TYPE_CHECKING`` because the cycle it avoids is a runtime
-    one, through ``model/__init__``: ``validation`` itself imports only
-    ``model.enums``, and never these exceptions.
+    one, through ``model/__init__``: ``validation`` imports :func:`echo` from
+    this module, so this module cannot import ``validation`` back.
+
+    The message spells out the first :data:`ISSUES_SHOWN` issues and counts
+    the rest, so it does not grow with the task; ``issues`` holds them all.
 
     Attributes:
         issues: One :class:`~pyxctsk.model.validation.ValidationIssue` per
@@ -61,7 +119,11 @@ class TaskValidationError(pyXCTSKError):
     def __init__(self, issues: Sequence["ValidationIssue"]):
         """Initialize with the list of structural violations."""
         self.issues: list[ValidationIssue] = list(issues)
-        super().__init__("; ".join(str(issue) for issue in issues))
+        shown = [str(issue) for issue in self.issues[:ISSUES_SHOWN]]
+        more = len(self.issues) - len(shown)
+        if more:
+            shown.append(f"and {more} more")
+        super().__init__("; ".join(shown))
 
 
 class MissingQRCodeSupportError(pyXCTSKError, ImportError):
@@ -107,14 +169,16 @@ class MalformedPayloadError(pyXCTSKError, ValueError):
     Attributes:
         reason: What was wrong, without the location.
         path: Where, as keys and indices from the payload's root (e.g.
-            ``turnpoints[0].waypoint``), or empty for the root itself.
+            ``turnpoints[0].waypoint``), or empty for the root itself. Whole
+            here; the message spells its last :data:`PATH_LIMIT` characters.
     """
 
     def __init__(self, reason: str, path: str = ""):
         """Initialize with a reason and the path it applies to."""
         self.reason = reason
         self.path = path
-        super().__init__(f"{path}: {reason}" if path else reason)
+        shown = path if len(path) <= PATH_LIMIT else "..." + path[3 - PATH_LIMIT :]
+        super().__init__(f"{shown}: {reason}" if path else reason)
 
     def inside(self, segment: str) -> "MalformedPayloadError":
         """The same error, seen from one level further out.
@@ -184,7 +248,8 @@ class InvalidTimeOfDayError(pyXCTSKError, ValueError):
 
     Attributes:
         time_str: The value that is not a time, as it arrived (usually a
-            string, but whatever the wire carried for one that is not).
+            string, but whatever the wire carried for one that is not). The
+            message repeats it through :func:`echo`, so cut short when long.
         reason: Why it is not one. Defaults to the spelling, the one reason
             the parser has.
     """
@@ -193,7 +258,7 @@ class InvalidTimeOfDayError(pyXCTSKError, ValueError):
         """Initialize with the value that is not a time, and why."""
         self.time_str = time_str
         self.reason = reason
-        super().__init__(f"invalid time {time_str!r}: {reason}")
+        super().__init__(f"invalid time {echo(time_str)}: {reason}")
 
 
 class MissingXContestSupportError(pyXCTSKError, ImportError):

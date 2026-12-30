@@ -108,7 +108,12 @@ class Turnpoint:
     """Represents a turnpoint in a task.
 
     Attributes:
-        radius (int): Turnpoint radius in meters.
+        radius (int): Turnpoint radius in meters. Reading a task rounds it to
+            a whole metre, a half upward. Nothing rounds one set in code, so
+            round a measured or stored radius with
+            :func:`~pyxctsk.model.rounding.round_half_up` (importable from
+            ``pyxctsk.model``) to build the task its file would read as;
+            Python's ``round`` differs from it on an exact half.
         waypoint (Waypoint): Associated waypoint.
         type (Optional[TurnpointType]): Type of turnpoint.
         extensions (list): Opaque manufacturer extensions, preserved verbatim.

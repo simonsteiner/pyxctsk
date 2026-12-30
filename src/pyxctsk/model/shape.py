@@ -58,6 +58,7 @@ from .codec import (  # noqa: F401
     TIME_OF_DAY,
     WHOLE_METRES,
     Codec,
+    describe,
     enum_codec,
     list_codec,
     read_at,

@@ -56,8 +56,9 @@ uv run pyxctsk distances task.xctsk --format text  # try the CLI
 
 - **The task dataclasses in `model/task.py` and `model/task_parts.py` don't validate on construction (`TimeOfDay` is the one exception, rejecting an out-of-range field in `__post_init__`).** `Task.validate()` is the structural check, and nothing derived (such as a goal line's length) is stored on the model.
 - **Spec rules live in `model/validation.py`, not on `Task`.** They read a `TaskStructure`, which `Task.validate()` and `QRCodeTask.validate()` each present; validate what arrived, not its conversion.
-- **Parsing is lenient about structure and strict about scalars.** A negative radius or an unknown version still parses (`--strict` rejects it); a value of the wrong kind never does.
+- **Parsing is lenient about structure and strict about scalars.** A negative radius, one larger than the earth or an unknown version still parses (`--strict` rejects it); a value of the wrong kind never does.
 - **Every library error descends from `exceptions.pyXCTSKError`.** The CLI catches one tuple of them; add new errors to the hierarchy.
+- **A message repeats what a task held (a value, or a key in a path) only through `exceptions.echo` or `exceptions.shorten` (`model/codec.py`'s `describe` for a wire value), never `{value!r}`, and `TaskValidationError` spells out its first five issues.** They cut to 40 characters, so no refusal of a task grows with the task: a 500 kB `taskType` once came back as a 500 kB error. A path is cut too, to `exceptions.PATH_LIMIT`, and a key in it is spelled without control characters (`model/json_io.py`). A number a check has already bounded (a coordinate in a measuring error) may be formatted as it is. What the caller passed (a task code, a file path, an output format) is theirs and may be repeated whole.
 - **`metadata.pyxctsk_version()` is the only source of the library version.**
 
 ### Distances

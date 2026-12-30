@@ -19,6 +19,7 @@ colours
 conftest
 dami
 darkred
+decompressobj
 dedented
 defaultdicts
 docstrings

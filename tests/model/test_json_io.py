@@ -49,6 +49,24 @@ class TestLoadRefuses:
             load_json(text)
         assert caught.value.path == path
 
+    @pytest.mark.parametrize(
+        ("key", "spelled"),
+        [
+            ("a\\nERROR: fake\\u001b[2J", "a\\nERROR: fake\\x1b[2J"),
+            ("tab\\there", "tab\\there"),
+            ("line\\u2028break", "line\\u2028break"),
+            ("Zürich ☃", "Zürich ☃"),
+            ("with space", "with space"),
+        ],
+    )
+    def test_a_key_is_spelled_without_its_control_characters(self, key, spelled):
+        """A line break in a key put the input's text on a line of its own."""
+        with pytest.raises(MalformedPayloadError) as caught:
+            load_json('{"' + key + '": 1e999}')
+
+        assert caught.value.path == spelled
+        assert "\n" not in str(caught.value) and "\x1b" not in str(caught.value)
+
     def test_nesting_past_the_bound(self):
         """Refused with no path: a path that deep would be the whole message."""
         document = _nested(MAX_NESTING + 1)

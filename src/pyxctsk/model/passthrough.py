@@ -26,6 +26,9 @@ shape gets it by calling them rather than by re-deriving it.
 
 from typing import Any, MutableMapping
 
+from ..exceptions import MalformedPayloadError
+from .json_io import json_type
+
 #: The extensions key in the full JSON task format.
 EXTENSIONS_KEY = "extensions"
 #: The extensions key in the compact QR format.
@@ -48,8 +51,18 @@ def read_passthrough(
         Tuple of (extensions, unknown). Both are fresh containers, so mutating
         them cannot reach back into ``data``. A missing or null extensions key
         yields an empty list rather than None, as does ``ext_key=None``.
+
+    Raises:
+        MalformedPayloadError: If the extensions key holds anything but an
+            array or null. A number raised a bare ``TypeError`` here, and text
+            or an object was read as the list of its characters or its keys.
     """
-    extensions = list(data.get(ext_key) or []) if ext_key is not None else []
+    raw = data.get(ext_key) if ext_key is not None else None
+    if raw is not None and not isinstance(raw, (list, tuple)):
+        raise MalformedPayloadError(
+            f"expected an array, got {json_type(raw)}", ext_key or ""
+        )
+    extensions = list(raw or [])
     unknown = {k: v for k, v in data.items() if k not in known_keys}
     return extensions, unknown
 

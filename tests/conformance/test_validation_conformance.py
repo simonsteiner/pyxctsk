@@ -142,6 +142,7 @@ class TestStructuralValidation:
                 d["turnpoints"][1].update(type="SSS"),
             ),
             lambda d: d["turnpoints"][2].update(radius=-1),
+            lambda d: d["turnpoints"][2].update(radius=25_000_000),
             lambda d: d.update(version=99),
             lambda d: d["turnpoints"][2].update(extensions=[{"a": "1"}]),
             lambda d: (
@@ -170,6 +171,29 @@ class TestStructuralValidation:
             ValidationRule.NEGATIVE_RADIUS,
             "turnpoint 2 has a negative radius (-1)",
         )
+
+    def test_a_radius_larger_than_the_earth_is_rejected(self):
+        """It read and validated clean, and only measuring it refused it."""
+        issues = self._mutated(lambda d: d["turnpoints"][2].update(radius=25_000_000))
+
+        self._assert_one(
+            issues,
+            ValidationRule.RADIUS_OUT_OF_RANGE,
+            "turnpoint 2 has a radius larger than the 20037508 m that hold the "
+            "whole earth (25000000)",
+        )
+
+    def test_strict_parsing_refuses_a_radius_larger_than_the_earth(self):
+        """The gate a caller storing tasks asks for, in either format."""
+        data = json.loads(task_json())
+        data["turnpoints"][2]["radius"] = 25_000_000
+        full = json.dumps(data)
+        compact = parse_task(full).to_qr_code_task().to_string()
+
+        for payload in (full, compact):
+            assert parse_task(payload).turnpoints[2].radius == 25_000_000
+            with pytest.raises(TaskValidationError, match="hold the whole earth"):
+                parse_task(payload, strict=True)
 
     def test_a_zero_radius_is_not(self):
         """Zero is legitimate: every XC/Waypoints turnpoint has it.

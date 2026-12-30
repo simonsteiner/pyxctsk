@@ -2,7 +2,7 @@
 
 import pytest
 
-from pyxctsk import MalformedPayloadError
+from pyxctsk import InvalidTimeOfDayError, MalformedPayloadError
 from pyxctsk.model.codec import (
     INTEGER,
     LATITUDE,
@@ -11,6 +11,7 @@ from pyxctsk.model.codec import (
     TEXT,
     TIME_OF_DAY,
     WHOLE_METRES,
+    describe,
     enum_codec,
     list_codec,
 )
@@ -122,6 +123,42 @@ class TestWireScalars:
         """
         with pytest.raises(TypeError):
             Value("label", "l")  # type: ignore[call-arg]
+
+
+class TestARefusalNamesAWireValueShort:
+    """``describe`` and the codecs that raise through it."""
+
+    def test_a_container_is_named_by_its_type(self):
+        """A list of a million names is not repeated, short or long."""
+        assert describe(["x"] * 1_000_000) == "an array"
+        assert describe({"a": 1}) == "an object"
+
+    def test_an_enum_refusal_goes_through_it(self):
+        """``Enum``'s own message repeats the value in full."""
+        codec = enum_codec(TurnpointType)
+
+        with pytest.raises(MalformedPayloadError) as raised:
+            codec.from_wire("N" * 1_000_000)
+
+        assert len(str(raised.value)) < 100
+        assert str(raised.value).endswith("is not a valid TurnpointType")
+
+    def test_a_time_refusal_goes_through_it_and_keeps_the_value(self):
+        """The message is short; the attribute still holds what arrived."""
+        long = "9" * 1_000_000
+
+        with pytest.raises(InvalidTimeOfDayError) as raised:
+            TIME_OF_DAY.from_wire(long)
+
+        assert len(str(raised.value)) < 100
+        assert raised.value.time_str == long
+
+    def test_a_coordinate_refusal_goes_through_it(self):
+        """A latitude of 300 digits is finite, and was repeated in full."""
+        with pytest.raises(MalformedPayloadError) as raised:
+            LATITUDE.from_wire(int("9" * 300))
+
+        assert len(str(raised.value)) < 100
 
 
 class TestCodecs:

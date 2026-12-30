@@ -25,9 +25,10 @@ table locates (e.g. ``turnpoints[0].radius: expected a finite number, got 'inf'`
 import math
 import re
 from dataclasses import dataclass
+from enum import Enum
 from typing import Any, Callable, Mapping, TypeVar
 
-from ..exceptions import MalformedPayloadError, pyXCTSKError
+from ..exceptions import MalformedPayloadError, echo, pyXCTSKError
 from .json_io import json_type
 from .rounding import round_half_up
 from .time_of_day import TimeOfDay
@@ -92,18 +93,18 @@ def _identity(value: Any) -> Any:
 #: and digits from every script, so ``"٣"`` would be a radius of 3 metres.
 _JSON_NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?")
 
-#: Longest refused value echoed into a message; a 5 000-digit altitude is not
-#: worth repeating back in full.
-_ECHO_LIMIT = 40
 
+def describe(raw: Any) -> str:
+    """Name a refused wire value: strings and numbers by value, else by type.
 
-def _describe(raw: Any) -> str:
-    """Name a refused wire value: strings and numbers by value, else by type."""
+    The value is spelled by :func:`~pyxctsk.exceptions.echo`, so a long one is
+    cut short, and a container is named by its type alone. Every message a
+    read raises about a value goes through here.
+    """
     if isinstance(raw, str) or (
         isinstance(raw, (int, float)) and not isinstance(raw, bool)
     ):
-        text = repr(raw)
-        return text if len(text) <= _ECHO_LIMIT else text[: _ECHO_LIMIT - 3] + "..."
+        return echo(raw)
     return json_type(raw)
 
 
@@ -133,13 +134,13 @@ def _read_number(raw: Any) -> int | float:
     """A finite number, or a string spelling one; JSON's int/float kept."""
     value = _wire_number(raw)
     if value is None:
-        raise MalformedPayloadError(f"expected a number, got {_describe(raw)}")
+        raise MalformedPayloadError(f"expected a number, got {describe(raw)}")
     try:
         finite = math.isfinite(value)
     except OverflowError:  # an integer no float can hold
         finite = False
     if not finite:
-        raise MalformedPayloadError(f"expected a finite number, got {_describe(raw)}")
+        raise MalformedPayloadError(f"expected a finite number, got {describe(raw)}")
     return value
 
 
@@ -153,7 +154,7 @@ def _read_integer(raw: Any) -> int:
     if isinstance(value, float) and value.is_integer():
         return int(value)
     if not isinstance(value, int):
-        raise MalformedPayloadError(f"expected an integer, got {_describe(raw)}")
+        raise MalformedPayloadError(f"expected an integer, got {describe(raw)}")
     return value
 
 
@@ -164,7 +165,7 @@ def _coordinate(name: str, limit: int) -> Callable[[Any], int | float]:
         value = _read_number(raw)
         if not -limit <= value <= limit:
             raise MalformedPayloadError(
-                f"{name} {value!r} is outside [-{limit}, {limit}]"
+                f"{name} {describe(value)} is outside [-{limit}, {limit}]"
             )
         return value
 
@@ -174,7 +175,7 @@ def _coordinate(name: str, limit: int) -> Callable[[Any], int | float]:
 def _read_text(raw: Any) -> str:
     """A string that UTF-8, and so every output format, can carry."""
     if not isinstance(raw, str):
-        raise MalformedPayloadError(f"expected a string, got {_describe(raw)}")
+        raise MalformedPayloadError(f"expected a string, got {describe(raw)}")
     try:
         raw.encode("utf-8")
     except UnicodeEncodeError as exc:
@@ -209,17 +210,27 @@ TEXT = Codec(_identity, _read_text)
 TIME_OF_DAY = Codec(lambda value: value.to_json_string(), TimeOfDay.from_json_string)
 
 
-def enum_codec(enum_cls: Callable[[Any], Any]) -> Codec:
+def enum_codec(enum_cls: type[Enum]) -> Codec:
     """Return a codec for a constrained value.
 
     Args:
-        enum_cls: The enum. Called on the wire value, so an unrecognized one
-            raises rather than moving through the library as a bare string.
+        enum_cls: The enum. An unrecognized wire value is refused rather than
+            moving through the library as a bare string.
 
     Returns:
         Codec: Spelling the enum as its ``value``.
     """
-    return Codec(lambda member: member.value, enum_cls)
+
+    def from_wire(raw: Any) -> Any:
+        try:
+            return enum_cls(raw)
+        except (ValueError, TypeError) as exc:
+            # ``Enum``'s own message repeats the value in full, however long.
+            raise MalformedPayloadError(
+                f"{describe(raw)} is not a valid {enum_cls.__name__}"
+            ) from exc
+
+    return Codec(lambda member: member.value, from_wire)
 
 
 def wire_int_codec(table: Mapping[Any, int]) -> Codec:
@@ -245,7 +256,9 @@ def wire_int_codec(table: Mapping[Any, int]) -> Codec:
     def from_wire(raw: Any) -> Any:
         number = INTEGER.from_wire(raw)
         if number not in inverse:
-            raise MalformedPayloadError(f"{raw!r} is not one of {sorted(inverse)}")
+            raise MalformedPayloadError(
+                f"{describe(raw)} is not one of {sorted(inverse)}"
+            )
         return inverse[number]
 
     return Codec(lambda value: table[value], from_wire)
