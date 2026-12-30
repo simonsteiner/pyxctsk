@@ -75,7 +75,7 @@ QR_CODE_SCHEME = "XCTSK:"
 QR_CODE_SCHEME_COMPRESSED = "XCTSKZ:"
 
 #: The most an ``XCTSKZ:`` payload may unpack to, in bytes. A QR code holds
-#: under 3 kB and the largest task of the reference corpus is under 6 kB of
+#: under 3 kB and the largest task of the reference corpus is 5 kB of
 #: JSON, while zlib packs repeated bytes a thousandfold: without a bound,
 #: 270 kB of text unpacked to 200 MB before anything looked at it. A constant
 #: with no setting, as the JSON nesting bound is.
@@ -131,8 +131,10 @@ def decompress_payload(payload: str) -> str:
             f"XCTSKZ payload unpacks to more than {MAX_UNPACKED_BYTES} bytes"
         )
     if not stream.eof:
+        # The words ``zlib.decompress`` has for it, which this replaced.
         raise MalformedPayloadError(
-            "XCTSKZ payload is not a zlib stream: incomplete or truncated stream"
+            "XCTSKZ payload is not a zlib stream: Error -5 while decompressing "
+            "data: incomplete or truncated stream"
         )
 
     try:

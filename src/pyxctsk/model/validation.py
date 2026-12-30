@@ -48,10 +48,13 @@ FULL_FORMAT_VERSION = 1
 #: field is a height *above* the goal; a ground-level goal omits it entirely.
 MAX_FINISH_ALTITUDE_M = 1000.0
 
-#: The largest radius a cylinder can have, in metres: half the equator of the
-#: WGS84 ellipsoid (pi times its semi-major axis, 6 378 137 m). No two points
-#: are further apart on either earth model, so a larger cylinder holds the
-#: whole earth and has no boundary to touch.
+#: An upper bound on a cylinder's radius, in metres, for both earth models:
+#: half the equator of the WGS84 ellipsoid (pi times its semi-major axis,
+#: 6 378 137 m). The two farthest points are 20 003 931 m apart on WGS84 and
+#: 20 015 087 m on the FAI sphere, so a cylinder larger than this holds the
+#: whole earth on either and has no boundary. It is a bound on what a radius
+#: can be, not on what can be measured: the plane a route is solved in refuses
+#: cylinders well below it.
 MAX_RADIUS_M = 20_037_508.0
 
 
@@ -73,8 +76,10 @@ class ValidationRule(str, Enum):
             the point itself.
         RADIUS_OUT_OF_RANGE (str): A cylinder's radius is larger than
             :data:`MAX_RADIUS_M`, beyond which it holds the whole earth and
-            has no boundary to touch. Reading accepts one, and measuring it
-            raises :class:`~pyxctsk.exceptions.UnmeasurableRouteError`.
+            has no boundary, or is not a number (a ``NaN``, which only a task
+            built in code can hold). Reading accepts the first. Every role is
+            held to it, the takeoff included, whose radius a route never
+            touches: no role makes such a size mean one.
         UNKNOWN_VERSION (str): The task declares a version this format does not
             define.
         EXTENSION_WITHOUT_ROOT (str): "Turnpoint extensions must be in the same
@@ -243,24 +248,33 @@ def _radius_issues(structure: TaskStructure) -> list[ValidationIssue]:
     Zero is not one of them: an XC/Waypoints turnpoint has radius 0, and the
     optimizer reads that as the point itself.
 
-    The upper bound is written ``not radius <= MAX_RADIUS_M`` so that a ``NaN``
-    or an infinity, which only a task built in code can hold, is reported too.
+    A ``NaN``, which only a task built in code can hold, compares false with
+    everything, so it is asked for first. An infinity is then on one side of
+    the range or the other.
     """
     issues = []
     for i, radius in enumerate(structure.radii):
-        if radius < 0:
+        if radius != radius:
+            issues.append(
+                ValidationIssue(
+                    ValidationRule.RADIUS_OUT_OF_RANGE,
+                    f"turnpoint {i} has a radius that is not a number",
+                )
+            )
+        elif radius < 0:
             issues.append(
                 ValidationIssue(
                     ValidationRule.NEGATIVE_RADIUS,
                     f"turnpoint {i} has a negative radius ({echo(radius)})",
                 )
             )
-        elif not radius <= MAX_RADIUS_M:
+        elif radius > MAX_RADIUS_M:
             issues.append(
                 ValidationIssue(
                     ValidationRule.RADIUS_OUT_OF_RANGE,
-                    f"turnpoint {i} has a radius of {echo(radius)} m, more than "
-                    f"the {MAX_RADIUS_M:.0f} m that hold the whole earth",
+                    f"turnpoint {i} has a radius larger than the "
+                    f"{MAX_RADIUS_M:.0f} m that hold the whole earth "
+                    f"({echo(radius)})",
                 )
             )
     return issues

@@ -179,8 +179,8 @@ class TestStructuralValidation:
         self._assert_one(
             issues,
             ValidationRule.RADIUS_OUT_OF_RANGE,
-            "turnpoint 2 has a radius of 25000000 m, more than the 20037508 m "
-            "that hold the whole earth",
+            "turnpoint 2 has a radius larger than the 20037508 m that hold the "
+            "whole earth (25000000)",
         )
 
     def test_strict_parsing_refuses_a_radius_larger_than_the_earth(self):

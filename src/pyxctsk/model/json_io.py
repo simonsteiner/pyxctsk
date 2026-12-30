@@ -10,7 +10,7 @@ import json
 import math
 from typing import Any, Iterator, Literal, Mapping
 
-from ..exceptions import MalformedPayloadError, NotJsonError
+from ..exceptions import MalformedPayloadError, NotJsonError, shorten
 
 
 def json_type(value: Any) -> str:
@@ -54,8 +54,12 @@ MAX_NESTING = 100
 
 
 def _segment(key: object) -> str:
-    """Spell a key for a path, escaping what the console could not print."""
-    text = str(key)
+    """Spell a key for a path, escaping what the console could not print.
+
+    Cut short when long: a key is input too, and an unknown one of 500 kB
+    came back whole in the path of the refusal about its value.
+    """
+    text = shorten(str(key))
     try:
         text.encode("utf-8")
     except UnicodeEncodeError:

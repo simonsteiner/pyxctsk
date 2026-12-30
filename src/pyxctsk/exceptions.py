@@ -21,29 +21,51 @@ QR_EXTRA_INSTALL = "pyxctsk[qr]"
 #: :class:`MissingXContestSupportError` names it.
 XCONTEST_EXTRA_INSTALL = "pyxctsk[xcontest]"
 
-#: Longest refused value repeated in a message; a 5 000-digit altitude is not
+#: Longest piece of input repeated in a message; a 5 000-digit altitude is not
 #: worth repeating back in full, and a megabyte of text where a name was
 #: expected is not either.
 ECHO_LIMIT = 40
+
+#: How many issues :class:`TaskValidationError` spells out in its message. A
+#: task can break one rule at every turnpoint, so a message that listed them
+#: all grew with the task: 29 900 turnpoints gave 2.9 MB of it.
+ISSUES_SHOWN = 5
+
+
+def shorten(text: str) -> str:
+    """Cut a piece of input to :data:`ECHO_LIMIT` characters for a message.
+
+    Args:
+        text: What the input held, already spelled.
+
+    Returns:
+        str: The text, whole when it has at most :data:`ECHO_LIMIT`
+        characters, else the start of it ending in ``...``.
+    """
+    return text if len(text) <= ECHO_LIMIT else text[: ECHO_LIMIT - 3] + "..."
 
 
 def echo(value: object) -> str:
     """Spell a refused value for a message: its ``repr``, cut to a fixed length.
 
-    Every message that repeats what the input held goes through here, so none
-    grows with its input. It lives in this leaf module because the errors
-    defined here spell their own messages, and every other module may import
-    it.
+    Every message that repeats what the input held goes through here or
+    through :func:`shorten`, so none grows with its input. They live in this
+    leaf module because the errors defined here spell their own messages, and
+    every other module may import them.
 
     Args:
         value: What was refused.
 
     Returns:
-        str: Its ``repr``, whole when it has at most :data:`ECHO_LIMIT`
-        characters, else the start of it ending in ``...``.
+        str: Its ``repr`` through :func:`shorten`. An integer Python will not
+        spell (more than 4 300 digits, which only a task built in code can
+        hold) is named by its type.
     """
-    text = repr(value)
-    return text if len(text) <= ECHO_LIMIT else text[: ECHO_LIMIT - 3] + "..."
+    try:
+        text = repr(value)
+    except ValueError:  # int -> str past sys.get_int_max_str_digits()
+        return f"an {type(value).__name__} too long to spell"
+    return shorten(text)
 
 
 class pyXCTSKError(Exception):
@@ -74,8 +96,11 @@ class TaskValidationError(pyXCTSKError):
     violation without matching on the English message, so this is typed:
     ``except TaskValidationError as e: e.issues[0].rule`` type-checks. The
     import is under ``TYPE_CHECKING`` because the cycle it avoids is a runtime
-    one, through ``model/__init__``: ``validation`` itself imports only
-    ``model.enums``, and never these exceptions.
+    one, through ``model/__init__``: ``validation`` imports :func:`echo` from
+    this module, so this module cannot import ``validation`` back.
+
+    The message spells out the first :data:`ISSUES_SHOWN` issues and counts
+    the rest, so it does not grow with the task; ``issues`` holds them all.
 
     Attributes:
         issues: One :class:`~pyxctsk.model.validation.ValidationIssue` per
@@ -85,7 +110,11 @@ class TaskValidationError(pyXCTSKError):
     def __init__(self, issues: Sequence["ValidationIssue"]):
         """Initialize with the list of structural violations."""
         self.issues: list[ValidationIssue] = list(issues)
-        super().__init__("; ".join(str(issue) for issue in issues))
+        shown = [str(issue) for issue in self.issues[:ISSUES_SHOWN]]
+        more = len(self.issues) - len(shown)
+        if more:
+            shown.append(f"and {more} more")
+        super().__init__("; ".join(shown))
 
 
 class MissingQRCodeSupportError(pyXCTSKError, ImportError):

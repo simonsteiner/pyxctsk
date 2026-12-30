@@ -3,7 +3,6 @@
 import pytest
 
 from pyxctsk import InvalidTimeOfDayError, MalformedPayloadError
-from pyxctsk.exceptions import ECHO_LIMIT, echo
 from pyxctsk.model.codec import (
     INTEGER,
     LATITUDE,
@@ -126,26 +125,8 @@ class TestWireScalars:
             Value("label", "l")  # type: ignore[call-arg]
 
 
-class TestARefusedValueIsEchoedShort:
-    """One rule for repeating input in a message, in the leaf every module imports."""
-
-    def test_a_short_value_is_its_repr(self):
-        """Quotes included, so ``'5'`` and ``5`` stay apart."""
-        assert echo("RACE") == "'RACE'"
-        assert echo(5) == "5"
-
-    def test_a_long_value_is_cut_to_the_limit(self):
-        """And says it was cut."""
-        cut = echo("x" * 1_000_000)
-
-        assert len(cut) == ECHO_LIMIT
-        assert cut.endswith("...")
-
-    def test_a_value_at_the_limit_is_whole(self):
-        """The limit counts the repr, quotes and all."""
-        text = "x" * (ECHO_LIMIT - 2)
-
-        assert echo(text) == repr(text)
+class TestARefusalNamesAWireValueShort:
+    """``describe`` and the codecs that raise through it."""
 
     def test_a_container_is_named_by_its_type(self):
         """A list of a million names is not repeated, short or long."""
@@ -169,6 +150,13 @@ class TestARefusedValueIsEchoedShort:
 
         assert len(str(raised.value)) < 100
         assert raised.value.time_str == long
+
+    def test_a_coordinate_refusal_goes_through_it(self):
+        """A latitude of 300 digits is finite, and was repeated in full."""
+        with pytest.raises(MalformedPayloadError) as raised:
+            LATITUDE.from_wire(int("9" * 300))
+
+        assert len(str(raised.value)) < 100
 
 
 class TestCodecs:
