@@ -381,11 +381,13 @@ class TestAnXctskzPayloadUnpacksWithinABound:
 
     def test_a_payload_one_byte_past_the_bound_is_refused(self):
         """And says how much it would have taken."""
+        payload = _packed(b" " * (MAX_UNPACKED_BYTES + 1))
+
         with pytest.raises(
             MalformedPayloadError,
             match=f"unpacks to more than {MAX_UNPACKED_BYTES} bytes",
         ):
-            decompress_payload(_packed(b" " * (MAX_UNPACKED_BYTES + 1)))
+            decompress_payload(payload)
 
     def test_a_payload_built_to_unpack_to_gigabytes_is_refused_as_this_format(self):
         """Through the front door, as an unreadable ``XCTSKZ:``, not a crash."""

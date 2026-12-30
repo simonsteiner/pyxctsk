@@ -135,8 +135,10 @@ class TestARefusalNamesAWireValueShort:
 
     def test_an_enum_refusal_goes_through_it(self):
         """``Enum``'s own message repeats the value in full."""
+        codec = enum_codec(TurnpointType)
+
         with pytest.raises(MalformedPayloadError) as raised:
-            enum_codec(TurnpointType).from_wire("N" * 1_000_000)
+            codec.from_wire("N" * 1_000_000)
 
         assert len(str(raised.value)) < 100
         assert str(raised.value).endswith("is not a valid TurnpointType")

@@ -29,6 +29,7 @@ Widening that input from "the turnpoint roles" to a whole structure is what
 let four later rules reach both formats without either adapter being touched.
 """
 
+import math
 from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Sequence
@@ -242,6 +243,18 @@ def _turnpoint_role_issues(structure: TaskStructure) -> list[ValidationIssue]:
     return issues
 
 
+def _is_nan(number: float) -> bool:
+    """Whether ``number`` is a ``NaN``.
+
+    ``math.isnan`` turns an ``int`` into a ``float`` first and raises on one
+    too long for that, which is a number all the same.
+    """
+    try:
+        return math.isnan(number)
+    except OverflowError:
+        return False
+
+
 def _radius_issues(structure: TaskStructure) -> list[ValidationIssue]:
     """Return issues about impossible cylinder sizes.
 
@@ -254,7 +267,7 @@ def _radius_issues(structure: TaskStructure) -> list[ValidationIssue]:
     """
     issues = []
     for i, radius in enumerate(structure.radii):
-        if radius != radius:
+        if _is_nan(radius):
             issues.append(
                 ValidationIssue(
                     ValidationRule.RADIUS_OUT_OF_RANGE,

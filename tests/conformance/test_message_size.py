@@ -98,8 +98,10 @@ class TestNoMessageGrowsWithItsInput:
     )
     def test_a_qr_refusal_is_short(self, path, raw):
         """Every scalar the compact format reads, handed far too much."""
+        text = "XCTSK:" + mutated(qr_payload(), path, raw)
+
         with pytest.raises(InvalidFormatError) as raised:
-            parse_task("XCTSK:" + mutated(qr_payload(), path, raw))
+            parse_task(text)
 
         assert len(str(raised.value)) < _LONGEST_MESSAGE
 
@@ -159,8 +161,10 @@ class TestNoMessageGrowsWithItsInput:
         payload = qr_payload()
         payload["t"][0]["z"] = encode_num(1) * _LONG
 
+        text = "XCTSK:" + json.dumps(payload)
+
         with pytest.raises(InvalidFormatError, match="must hold 3 or 4") as raised:
-            parse_task("XCTSK:" + json.dumps(payload))
+            parse_task(text)
 
         assert len(str(raised.value)) < _LONGEST_MESSAGE
 
