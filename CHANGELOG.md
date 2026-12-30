@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Upgrading
+
+Valid tasks read, convert and measure as in v0.8.0. What changes is input built to cost a reader something.
+
+- **An `XCTSKZ:` payload that unpacks to more than 1 MiB is refused** as an `InvalidFormatError` from `parse_task` (`MalformedPayloadError` from `QRCodeTask.from_string` and `decompress_payload`). The largest task of the reference corpus is 5 kB.
+
+### Fixed
+
+- **An `XCTSKZ:` payload is unpacked within a bound, `pyxctsk.qrcode.task.MAX_UNPACKED_BYTES` (1 MiB).** zlib packs repeated bytes a thousandfold, and the payload was unpacked whole before anything asked whether it was a task: 270 kB of text became 200 MB and took half a gigabyte of memory. The stream is now unpacked up to one byte past the bound and no further.
+
 ## [v0.8.0] - 2026-12-12
 
 ### Upgrading
