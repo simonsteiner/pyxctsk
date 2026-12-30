@@ -10,7 +10,7 @@ Functions:
 Intended for internal use in QR code generation and parsing for paragliding/hang gliding competition tasks.
 """
 
-from ..exceptions import MalformedPayloadError
+from ..exceptions import MalformedPayloadError, echo
 from ..model.rounding import round_half_up
 
 #: The first character a chunk is written as: ``?``, a final chunk of 0.
@@ -127,7 +127,7 @@ def decode_nums(encoded_str: str) -> list[int]:
     for index, char in enumerate(encoded_str):
         if not _FIRST_CHAR <= ord(char) <= _LAST_CHAR:
             raise MalformedPayloadError(
-                f"{char!r} at index {index} is not a polyline character (? to ~)"
+                f"{echo(char)} at index {index} is not a polyline character (? to ~)"
             )
         c = ord(char) - _FIRST_CHAR
         current |= (c & 0x1F) << pos

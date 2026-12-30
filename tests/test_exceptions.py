@@ -2,8 +2,8 @@
 
 import pytest
 
-from pyxctsk import TaskValidationError
-from pyxctsk.exceptions import ECHO_LIMIT, ISSUES_SHOWN, echo, shorten
+from pyxctsk import MalformedPayloadError, TaskValidationError
+from pyxctsk.exceptions import ECHO_LIMIT, ISSUES_SHOWN, PATH_LIMIT, echo, shorten
 from pyxctsk.model.validation import ValidationIssue, ValidationRule
 
 
@@ -35,6 +35,8 @@ class TestARefusedValueIsEchoedShort:
     def test_an_integer_python_will_not_spell_is_named_not_raised(self):
         """``repr(10**5000)`` raises ``ValueError``, and so did the report."""
         assert echo(10**5000) == "an int too long to spell"
+        assert echo([10**5000]) == "a list too long to spell"
+        assert echo({"a": 10**5000}) == "a dict too long to spell"
 
     def test_text_is_cut_without_being_quoted(self):
         """A key in a path is spelled bare."""
@@ -67,3 +69,38 @@ class TestAValidationErrorDoesNotGrowWithTheTask:
             "issue 0; issue 1; issue 2; issue 3; issue 4; and 29895 more"
         )
         assert len(error.issues) == 29_900
+
+
+class TestAPathIsSpelledWithinABound:
+    """A document nests a hundred deep, and each level adds a key to the path."""
+
+    def test_a_short_path_is_whole(self):
+        """As it always read."""
+        error = MalformedPayloadError("expected a number", "turnpoints[2].radius")
+
+        assert str(error) == "turnpoints[2].radius: expected a number"
+
+    def test_a_path_at_the_limit_is_whole(self):
+        """The limit counts the path alone."""
+        path = "k" * PATH_LIMIT
+
+        assert str(MalformedPayloadError("why", path)) == f"{path}: why"
+
+    def test_a_long_path_keeps_its_end(self):
+        """The end names the value; the attribute keeps all of it."""
+        path = ".".join(f"level{i}" for i in range(100)) + ".radius"
+        error = MalformedPayloadError("expected a number", path)
+
+        assert error.path == path
+        assert str(error).startswith("...")
+        assert str(error).endswith(".radius: expected a number")
+        assert len(str(error)) == PATH_LIMIT + len(": expected a number")
+
+    def test_a_path_grown_from_inside_is_cut_too(self):
+        """``inside`` builds the path a level at a time."""
+        error = MalformedPayloadError("why", "leaf")
+        for _ in range(100):
+            error = error.inside("k" * ECHO_LIMIT)
+
+        assert len(str(error)) == PATH_LIMIT + len(": why")
+        assert str(error).endswith(".leaf: why")

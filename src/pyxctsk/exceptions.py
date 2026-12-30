@@ -32,6 +32,13 @@ ECHO_LIMIT = 40
 ISSUES_SHOWN = 5
 
 
+#: Longest path a :class:`MalformedPayloadError` spells in its message. Each
+#: key in one is cut to :data:`ECHO_LIMIT`, but a document may nest a hundred
+#: deep: 99 objects under long keys gave a path of 4 000 characters. Three cut
+#: keys fit; of a longer path the end is kept, which names the value.
+PATH_LIMIT = 120
+
+
 def shorten(text: str) -> str:
     """Cut a piece of input to :data:`ECHO_LIMIT` characters for a message.
 
@@ -64,7 +71,9 @@ def echo(value: object) -> str:
     try:
         text = repr(value)
     except ValueError:  # int -> str past sys.get_int_max_str_digits()
-        return f"an {type(value).__name__} too long to spell"
+        kind = type(value).__name__
+        article = "an" if kind[:1] in ("a", "e", "i", "o", "u") else "a"
+        return f"{article} {kind} too long to spell"
     return shorten(text)
 
 
@@ -160,14 +169,16 @@ class MalformedPayloadError(pyXCTSKError, ValueError):
     Attributes:
         reason: What was wrong, without the location.
         path: Where, as keys and indices from the payload's root (e.g.
-            ``turnpoints[0].waypoint``), or empty for the root itself.
+            ``turnpoints[0].waypoint``), or empty for the root itself. Whole
+            here; the message spells its last :data:`PATH_LIMIT` characters.
     """
 
     def __init__(self, reason: str, path: str = ""):
         """Initialize with a reason and the path it applies to."""
         self.reason = reason
         self.path = path
-        super().__init__(f"{path}: {reason}" if path else reason)
+        shown = path if len(path) <= PATH_LIMIT else "..." + path[3 - PATH_LIMIT :]
+        super().__init__(f"{shown}: {reason}" if path else reason)
 
     def inside(self, segment: str) -> "MalformedPayloadError":
         """The same error, seen from one level further out.

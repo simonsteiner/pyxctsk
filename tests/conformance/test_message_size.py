@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from pyxctsk import InvalidFormatError, TaskValidationError, parse_task
+from pyxctsk.model.json_io import MAX_NESTING
 from pyxctsk.qrcode.encoding import encode_num
 from tests.conformance._support import (
     BASE_TASK,
@@ -138,6 +139,18 @@ class TestNoMessageGrowsWithItsInput:
 
         for payload in (document, "XCTSK:" + document):
             with pytest.raises(InvalidFormatError) as raised:
+                parse_task(payload)
+            assert len(str(raised.value)) < _LONGEST_MESSAGE
+
+    def test_a_path_through_many_long_keys_is_not_repeated_in_full(self):
+        """Each key is cut, and 99 cut keys in a row were still 4 000 characters."""
+        inner = "1e999"
+        for _ in range(MAX_NESTING - 1):
+            inner = '{"' + "k" * 500 + '": ' + inner + "}"
+        document = json.dumps(BASE_TASK)[:-1] + ', "deep": ' + inner + "}"
+
+        for payload in (document, "XCTSK:" + document):
+            with pytest.raises(InvalidFormatError, match="expected a finite") as raised:
                 parse_task(payload)
             assert len(str(raised.value)) < _LONGEST_MESSAGE
 
